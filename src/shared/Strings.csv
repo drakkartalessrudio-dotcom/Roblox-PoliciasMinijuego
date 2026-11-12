@@ -1,0 +1,365 @@
+Key,Source,Context,Example,es
+,You can only do that at a Hideout or in the lobby,Format,,Solo se puede en una Guarida o en el lobby
+,You're wanted: lose the cops first,Format,,Estás buscado: pierde a los policías primero
+,You can't afford that,Format,,No te alcanza el dinero
+,You don't have that yet,Format,,Todavía no lo tienes
+,You need a higher level,Format,,Te falta nivel
+,Already maxed out,Format,,Ya está al máximo
+,You already have it,Format,,Ya lo tienes
+,Coming soon,Format,,Disponible pronto
+,Your progress can't be saved right now,Format,,Tu progreso no se puede guardar ahora
+,Nothing to collect,Format,,No hay nada para cobrar
+,Still recharging,Format,,Todavía se está recargando
+,You're already doing another prank,Format,,Ya estás en otra travesura
+,You're too far away,Format,,Estás muy lejos
+,Band members need to be nearby,Format,,Faltan compañeros de banda cerca
+,You can't do that while arrested,Format,,No puedes mientras estás arrestado
+,You can't do that right now,Format,,No puedes ahora
+,The band is full,Format,,La banda está llena
+,That band isn't open,Format,,Esa banda no está abierta
+,You're already in a band,Format,,Ya estás en una banda
+,The invitation expired,Format,,La invitación venció
+,That player is already in a band,Format,,Ese jugador ya tiene banda
+,Only the band leader can do that,Format,,Solo el jefe de la banda puede hacerlo
+,Create a band first,Format,,Primero crea una banda
+,You have no stars,Format,,No tienes estrellas
+,Too fast: try again,Format,,Muy rápido: inténtalo de nuevo
+,Time's up,Format,,Se acabó el tiempo
+,Not available,Format,,No está disponible
+,You already have a plot: release it to claim another,Format,,Ya tienes una parcela: suéltala para reclamar otra
+,That plot already has an owner,Format,,Esa parcela ya tiene dueño
+,You're already there,Format,,Ya estás ahí
+,That destination doesn't exist,Format,,Ese destino no existe
+,Travel between places doesn't work in Studio,Format,,Los viajes entre places no funcionan en Studio
+,"Couldn't travel, try again",Format,,"No se pudo viajar, inténtalo de nuevo"
+,Dash,Actions,,Embestida
+,Shove,Actions,,Empujón
+,Deposit,Actions,,Depositar
+,Steam! You're slower for a moment,Alerts,,¡Vapor! Vas más lento un momento
+,A net fell from the helicopter on you!,Alerts,,¡Te cayó una red del helicóptero!
+,The Commissioner yells and stuns you!,Alerts,,¡El Comisario grita y te aturde!
+,You failed the prank,Alerts,,Fallaste la travesura
+,Too fast: doesn't count,Alerts,,Muy rápido: no cuenta
+,You stayed too close to the doorbell,Alerts,,Te quedaste cerca del timbre
+,You were seen! The prank was cut short,Alerts,,¡Te vieron! Se cortó la travesura
+,{name}: +{money} · +{xp} XP,Alerts,,{name}: +{money} · +{xp} XP
+,Combo!,Alerts,,¡Combo!
+,Band x{count},Alerts,,Banda x{count}
+,Loot full: deposit it at a Hideout,Alerts,,Botín lleno: deposítalo en una Guarida
+,{count} star: run!,Alerts,,{count} estrella: ¡corre!
+,{count} stars: run!,Alerts,,{count} estrellas: ¡corre!
+,You escaped! +{xp} XP,Alerts,,¡Escapaste! +{xp} XP
+,"You got caught! If a bandmate arrives in {window}s, they rescue you",Alerts,,¡Te agarraron! Si un compañero llega en {window}s te rescata
+,{by} rescued you! You lost {lost},Alerts,,¡{by} te rescató! Perdiste {lost}
+,A bandmate,Alerts,,Un compañero
+,You lost {lost} of Loot,Alerts,,Perdiste {lost} de Botín
+,You rescued {name},Alerts,,Rescataste a {name}
+,You deposited {amount},Alerts,,Depositaste {amount}
+,Pay'n'Spray: you removed {stars} stars for {cost},Alerts,,Pay'n'Spray: quitaste {stars} estrellas por {cost}
+,Level {level}!,Alerts,,¡Nivel {level}!
+,New: {list},Alerts,,Nuevo: {list}
+,Commissioner's Medal! +{money},Alerts,,¡Medalla del Comisario! +{money}
+,Weekly reward: +{money},Alerts,,Recompensa semanal: +{money}
+,Daily reward: +{money},Alerts,,Recompensa diaria: +{money}
+,Ascension {count}! You earned {brains} Brains,Alerts,,¡Ascensión {count}! Ganaste {brains} Cerebros
+,{name} opens at level {level},Alerts,,{name} se abre en el nivel {level}
+,Achievement: {name}! {description},Alerts,,¡Logro: {name}! {description}
+,You collected the stash ({time} accumulated),Alerts,,Cobraste el alijo ({time} acumulados)
+,That wasn't it: try again,Alerts,,Ese no era: prueba otra vez
+,Too fast: new challenge,Alerts,,Demasiado rápido: nuevo reto
+,Too many mistakes: wait a few minutes,Alerts,,Demasiados errores: espera unos minutos
+,Band,Band,,Banda
+,Band invitation,Band,,Invitación a una banda
+,"Play in a band: more Loot and XP, pranks that need several players and rescues between bandmates.",Band,,"Juega en banda: más Botín y XP, travesuras que solo se hacen entre varios y rescates entre compañeros."
+,Create band,Band,,Crear banda
+,View open bands,Band,,Ver bandas abiertas
+,No open bands right now,Band,,No hay bandas abiertas ahora
+,Join {name} ({size}/{max}) · leader {leader},Band,,Unirme a {name} ({size}/{max}) · jefe {leader}
+,Bonus now: +{bonus}% Loot and XP (each active bandmate within {range} studs adds +{each}%),Band,,Bono ahora: +{bonus} % de Botín y XP (cada compañero activo a menos de {range} studs suma +{each} %)
+,{name} (you),Band,,{name} (tú)
+,Kick,Band,,Expulsar
+,Close the band,Band,,Cerrar la banda
+,Open the band,Band,,Abrir la banda
+,Invite players from the server,Band,,Invitar jugadores del servidor
+,Invite {name},Band,,Invitar a {name}
+,No players without a band right now,Band,,No hay jugadores sin banda ahora
+,Leave the band,Band,,Salir de la banda
+,{name} invites you to their band,Band,,{name} te invita a su banda
+,Accept,Band,,Aceptar
+,Decline,Band,,Rechazar
+,Missions,Career,,Misiones
+,Ascension,Career,,Ascensión
+,Career,Career,,Carrera
+,Collect stash,Career,,Cobrar alijo
+,The stash builds up while you're away (capped) and is collected at a Hideout,Career,,El alijo se acumula mientras no estás (con tope) y se cobra en una Guarida
+,Collect,Career,,Cobrar
+,Collected,Career,,Cobrada
+,Streak: {count} day (+{bonus}% reward). Missing a day doesn't lose it.,Career,,Racha: {count} día (+{bonus} % de recompensa). Faltar un día no la pierde.
+,Streak: {count} days (+{bonus}% reward). Missing a day doesn't lose it.,Career,,Racha: {count} días (+{bonus} % de recompensa). Faltar un día no la pierde.
+,Ascend,Career,,Ascender
+,"Sure? Resets level, Cash and upgrades",Career,,"¿Seguro? Reinicia nivel, Dinero y mejoras"
+,Ascensions: {count}/{max} · Bonus +{bonus}% XP and Cash. You reached the max!,Career,,Ascensiones: {count}/{max} · Bono +{bonus} % de XP y Dinero. ¡Llegaste al máximo!
+,"Ascensions: {count}/{max} · Current bonus +{bonus}%
+Level {level}/{maxLevel} · Fee {fee}
+Done at a Hideout, with no stars. You earn Brains and a permanent bonus.",Career,,"Ascensiones: {count}/{max} · Bono actual +{bonus} %
+Nivel {level}/{maxLevel} · Cuota {fee}
+Se hace en una Guarida, sin estrellas. Ganas Cerebros y un bono permanente."
+,"Perks (paid with Brains, never reset)",Career,,Perks (se pagan con Cerebros y no se reinician)
+,Buy,Career,,Comprar
+,{name} · level {level}/{max},Career,,{name} · nivel {level}/{max}
+,Buy ({cost} 🧠),Career,,Comprar ({cost} 🧠)
+,Travel,Hub,,Viajar
+,Achievements,Hub,,Logros
+,Players,Hub,,Jugadores
+,The Hideout,Hub,,La Guarida
+,Go to my plot,Hub,,Ir a mi parcela
+,Release plot,Hub,,Soltar parcela
+,"Your plot is in the lobby: visitors see your level, Ascensions and achievements.",Hub,,"Tu parcela está en el lobby: tus visitas ven tu nivel, Ascensiones y logros."
+,"Claim a free plot in the lobby (pedestal, press E) to show off your progress.",Hub,,"Reclama una parcela libre en el lobby (pedestal, tecla E) para mostrar tu progreso."
+,You're here,Hub,,Estás aquí
+,Level {level},Hub,,Nivel {level}
+,Available,Hub,,Disponible
+,"You can only travel from a Hideout or a portal, with no stars.",Hub,,"Solo se viaja desde una Guarida o un portal, sin estrellas."
+,Achievements {count}/{total},Hub,,Logros {count}/{total}
+,✓ {name},Hub,,✓ {name}
+,{description} · {value}/{goal},Hub,,{description} · {value}/{goal}
+,Level {level} · Ascensions {ascensions} · Achievements {count}/{total},Hub,,Nivel {level} · Ascensiones {ascensions} · Logros {count}/{total}
+,{summary} · Band {band},Hub,,{summary} · Banda {band}
+,"{summary}
+You: {mine}",Hub,,"{summary}
+Tú: {mine}"
+,Achievements: {list},Hub,,Logros: {list}
+,No achievements yet,Hub,,Todavía no tiene logros
+,View profile,Hub,,Ver perfil
+,Invite to the band,Hub,,Invitar a la banda
+,"You're in The Hideout, the safe zone. Enter the yellow portal (Potato Hood) to start your pranks.",Hud,,"Estás en La Guarida, la zona segura. Entra al portal amarillo (Barrio Papa) para empezar tus travesuras."
+,"Claim a free plot: walk to a pedestal and tap the prompt. The Hideout button opens travel, achievements and players.",Hud,,"Reclama una parcela libre: camina hasta un pedestal y toca el aviso. Con el botón La Guarida abres viajes, logros y jugadores."
+,"Claim a free plot: walk to a pedestal and press E. Press H to open The Hideout (travel, achievements and players).",Hud,,"Reclama una parcela libre: camina hasta un pedestal y pulsa E. Con H abres La Guarida (viajes, logros y jugadores)."
+,Walk up to the glowing wall and tap the prompt to paint.,Hud,,Acércate al muro que brilla y toca el aviso para pintar.
+,Walk up to the glowing wall and press E to paint.,Hud,,Acércate al muro que brilla y pulsa E para pintar.
+,A cop saw you! Run: the Potato is slower than you. Hide in the highlighted bush.,Hud,,¡Un policía te vio! Corre: el Patata es más lento que tú. Escóndete en el arbusto resaltado.
+,Go back to a Hideout (cyan zone) and hold the prompt to deposit your Loot.,Hud,,Vuelve a una Guarida (zona cian) y mantén el aviso para depositar tu Botín.
+,Open the Shop and buy your first Sneakers to run faster.,Hud,,Abre la Tienda y compra tus primeras Zapatillas para correr más rápido.
+,Loot {loot}/{cap},Hud,,Botín {loot}/{cap}
+,Hidden · don't move!,Hud,,Escondido · ¡no te muevas!
+,Hidden · stay still,Hud,,Escondido · quédate quieto
+,You were seen! This hiding spot is no longer safe,Hud,,¡Te vieron! Este escondite ya no sirve
+,Hiding spot full,Hud,,Escondite lleno
+,They're watching you!,Hud,,¡Te están viendo!
+,They're looking for you… find a hiding spot,Hud,,Te buscan… busca un escondite
+,Loading…,Hud,,Cargando…
+,Max level,Hud,,Nivel máximo
+,Cancel,Minigames,,Cancelar
+,Done!,Minigames,,¡Listo!
+,You failed,Minigames,,Fallaste
+,Tap the numbers in order,Minigames,,Toca los números en orden
+,Tap fast: {count}/{taps},Minigames,,Toca rápido: {count}/{taps}
+,Tap!,Minigames,,¡Toca!
+,Hold down without letting go,Minigames,,Mantén pulsado sin soltar
+,Hold,Minigames,,Mantén
+,Hold… {percent}%,Minigames,,Mantén… {percent}%
+,Tap when the marker crosses the zone: {count}/{beats},Minigames,,Toca cuando la marca pase por la zona: {count}/{beats}
+,Now!,Minigames,,¡Ya!
+,Watch the sequence…,Minigames,,Mira la secuencia…
+,Now repeat it,Minigames,,Ahora repítela
+,{name} · Band x{count},Minigames,,{name} · Banda x{count}
+,Run! Get {distance} studs away from the doorbell,Minigames,,¡Corre! Aléjate {distance} studs del timbre
+,🥔 Potato,Sala,,🥔 Patata
+,🐹 Capybara,Sala,,🐹 Capibara
+,🦈 Shark,Sala,,🦈 Tiburón
+,☕ Coffee Maker,Sala,,☕ Cafetera
+,🍌 Banana,Sala,,🍌 Banana
+,⭐ Star,Sala,,⭐ Estrella
+,🚁 Helicopter,Sala,,🚁 Helicóptero
+,Answer the challenge to keep earning,Sala,,Responde el reto para seguir ganando
+,Paused because of mistakes: wait a few minutes,Sala,,En pausa por errores: espera unos minutos
+,"Daily cap reached: you can stay, but it no longer pays",Sala,,"Tope diario alcanzado: puedes quedarte, pero ya no paga"
+,{used} of {cap} today,Sala,,{used} de {cap} hoy
+,"Training · {progress}
+{reason}",Sala,,"Entrenando · {progress}
+{reason}"
+,"Training · {progress}
+Next check-in in {time}",Sala,,"Entrenando · {progress}
+Próximo check-in en {time}"
+,Still there?,Sala,,¿Sigues ahí?
+,Tap: {choice},Sala,,Toca: {choice}
+,Upgrades,Shop,,Mejoras
+,Tools,Shop,,Herramientas
+,Cosmetics,Shop,,Cosméticos
+,Robux,Shop,,Robux
+,Cash ×2,Shop,,Dinero ×2
+,"+100% to the Cash bonus (adds up, doesn't multiply)",Shop,,"+100 % al bono de Dinero (se suma, no se multiplica)"
+,Brainrot VIP Aura,Shop,,Aura Brainrot VIP
+,Exclusive aura and name color,Shop,,Aura exclusiva y color de nombre
+,Extended Stash,Shop,,Alijo extendido
+,The stash builds up to 240 min,Shop,,El alijo acumula hasta 240 min
+,Hideout Phone,Shop,,Teléfono de Guarida
+,Deposit from anywhere when you're not wanted,Shop,,Deposita a distancia si no te buscan
+,Small Pack,Shop,,Paquete chico
+,Cash for ≈ 30 min of play,Shop,,Dinero para ≈ 30 min de juego
+,Medium Pack,Shop,,Paquete mediano
+,Cash for ≈ 2 h of play,Shop,,Dinero para ≈ 2 h de juego
+,Large Pack,Shop,,Paquete grande
+,Cash for ≈ 8 h of play,Shop,,Dinero para ≈ 8 h de juego
+,Bribe,Shop,,Soborno
+,Removes all your stars instantly,Shop,,Quita todas tus estrellas al instante
+,Skin,Shop,,Piel
+,Aura,Shop,,Aura
+,Trail,Shop,,Estela
+,Badge,Shop,,Distintivo
+,Headband,Shop,,Cinta
+,Shop,Shop,,Tienda
+,Purchases with Cash are made at a Hideout,Shop,,Las compras con Dinero se hacen en una Guarida
+,Level {level}/{max},Shop,,Nivel {level}/{max}
+,Max,Shop,,Máximo
+,From level {level},Shop,,Desde el nivel {level}
+,Buy {cost},Shop,,Comprar {cost}
+,Owned,Shop,,Tuyo
+,Use ({key}),Shop,,Usar ({key})
+,Locked,Shop,,Bloqueado
+,Slot: {slot},Shop,,Espacio: {slot}
+,Equipped,Shop,,Puesto
+,Remove,Shop,,Quitar
+,Equip,Shop,,Poner
+,With the VIP pass,Shop,,Con el pase VIP
+,See passes,Shop,,Ver pases
+,With Ascension,Shop,,Con Ascensión
+,Purchased,Shop,,Comprado
+,Permanent pass,Shop,,Pase permanente
+,Repeatable,Shop,,Se repite
+,"The price is shown at checkout. Offers not yet set up say ""Coming soon"".",Shop,,El precio se muestra al comprar. Las ofertas aún sin configurar dicen «Disponible pronto».
+,Sneakers,Catalog,,Zapatillas
+,+1.5 speed per level,Catalog,,"+1,5 de velocidad por nivel"
+,Stealth,Catalog,,Sigilo
+,−4% vision and noise per level,Catalog,,−4 % de visión y ruido por nivel
+,Pockets,Catalog,,Bolsillos
+,More Loot capacity and less lost when arrested,Catalog,,Más capacidad de Botín y menos pérdida al arresto
+,Quick Hands,Catalog,,Manos rápidas
+,−4% minigame duration per level,Catalog,,−4 % de duración de los minijuegos por nivel
+,Muscleman,Catalog,,Fortachón
+,+8% dash power per level,Catalog,,+8 % de poder de embestida por nivel
+,Treadmill,Catalog,,Cinta
+,+2% AFK earnings per level,Catalog,,+2 % de ganancia AFK por nivel
+,Battery,Catalog,,Batería
+,More time between check-ins,Catalog,,Más tiempo entre check-ins
+,Gym,Catalog,,Gimnasio
+,+8 min daily cap per level,Catalog,,+8 min de tope diario por nivel
+,Pie,Catalog,,Tarta
+,Stuns a cop for 2 s,Catalog,,Aturde a un policía 2 s
+,Banana,Catalog,,Banana
+,Trap: makes a cop slip for 3 s,Catalog,,Trampa: resbala a un policía 3 s
+,Confetti Bomb,Catalog,,Bomba de confeti
+,Cops lose sight of you for 5 s,Catalog,,Los policías pierden la vista 5 s
+,Turbo Skateboard,Catalog,,Patineta turbo
+,+35% speed for 8 s,Catalog,,+35 % de velocidad 8 s
+,Decoy,Catalog,,Señuelo
+,A dummy the cops chase for 6 s,Catalog,,Un muñeco que los policías persiguen 6 s
+,Lightning Feet,Catalog,,Pies de rayo
+,+1 speed per level,Catalog,,+1 de velocidad por nivel
+,Natural Stealth,Catalog,,Sigilo innato
+,−3% detection per level,Catalog,,−3 % de detección por nivel
+,Starting Capital,Catalog,,Capital inicial
+,+$300 × level at the start of each run,Catalog,,+$300 × nivel al empezar cada carrera
+,Cold Blood,Catalog,,Sangre fría
+,+8% heat decay per level,Catalog,,+8 % de bajada del calor por nivel
+,Graffiti,Catalog,,Graffiti
+,Ding-Dong Dash,Catalog,,Timbrazo y a correr
+,Fire Hydrant,Catalog,,Hidrante
+,Cart Swipe,Catalog,,Birlar del carrito
+,Sandcastle,Catalog,,Castillo de arena
+,Flying Umbrellas,Catalog,,Sombrillas voladoras
+,Horn Concert,Catalog,,Concierto de bocinas
+,Crazy Traffic Lights,Catalog,,Semáforos locos
+,Glitchy ATM,Catalog,,Cajero glitcheado
+,Mustache Statue,Catalog,,Estatua con bigote
+,Mystery Dumpster,Catalog,,Contenedor misterioso
+,Giant Mural,Catalog,,Mural Gigante
+,Horn Symphony,Catalog,,Sinfonía de bocinas
+,Cheese Vault,Catalog,,Caja Fuerte del Queso
+,Paint 3 walls,Catalog,,Pinta 3 muros
+,Escape with 3 stars or more,Catalog,,Escapa con 3 estrellas o más
+,Knock down 5 cops,Catalog,,Derriba 5 policías
+,Pull off 8 pranks,Catalog,,Haz 8 travesuras
+,Deposit your Loot 3 times,Catalog,,Deposita tu Botín 3 veces
+,Pull off 2 band pranks,Catalog,,Hagan 2 travesuras de banda
+,Most Wanted: reach 5 stars 3 times,Catalog,,Se Busca: alcanza 5 estrellas 3 veces
+,Crooked Cap,Catalog,,Gorra torcida
+,Prankster Cape,Catalog,,Capa de travieso
+,Confetti Aura,Catalog,,Aura de confeti
+,Rainbow Trail,Catalog,,Estela arcoíris
+,Golden Headband,Catalog,,Cinta dorada
+,Neon Headband,Catalog,,Cinta neón
+,Ascension Badge {index},Catalog,,Distintivo de Ascensión {index}
+,First Prank,Catalog,,Primera travesura
+,Complete a prank,Catalog,,Completa una travesura
+,Prankster,Catalog,,Travieso
+,Complete 25 pranks,Catalog,,Completa 25 travesuras
+,Chaos Master,Catalog,,Maestro del caos
+,Complete 250 pranks,Catalog,,Completa 250 travesuras
+,Street Artist,Catalog,,Artista callejero
+,Paint 10 murals,Catalog,,Pinta 10 murales
+,Collector,Catalog,,Coleccionista
+,Unlock 15 album designs,Catalog,,Desbloquea 15 diseños del álbum
+,Slippery,Catalog,,Escurridizo
+,Escape the cops 5 times,Catalog,,Escapa de la policía 5 veces
+,Elite Fugitive,Catalog,,Fugitivo de élite
+,Escape 3 times with 3 stars or more,Catalog,,Escapa 3 veces con 3 estrellas o más
+,Most Wanted,Catalog,,El más buscado
+,Reach 5 stars,Catalog,,Llega a 5 estrellas
+,Regular Customer,Catalog,,Cliente frecuente
+,Get arrested 10 times,Catalog,,Que te arresten 10 veces
+,Cop Bowler,Catalog,,Derribapolicías
+,Knock down 25 cops,Catalog,,Derriba 25 policías
+,Saver,Catalog,,Ahorrador
+,Deposit your Loot 20 times,Catalog,,Deposita el Botín 20 veces
+,Accomplice,Catalog,,Compinche
+,Pull off 5 band pranks,Catalog,,Haz 5 travesuras de banda
+,Band Hero,Catalog,,Héroe de la banda
+,Rescue 3 arrested bandmates,Catalog,,Rescata a 3 compañeros arrestados
+,Boss Hunter,Catalog,,Cazador de jefes
+,Defeat Commissioner Bigbrain,Catalog,,Derrota al Comisario Cerebrote
+,Warming Up,Catalog,,Calentando
+,Reach level 10,Catalog,,Llega al nivel 10
+,Now You're Running,Catalog,,Ya corres
+,Reach level 25,Catalog,,Llega al nivel 25
+,Neighborhood Legend,Catalog,,Leyenda del barrio
+,Reach level 50,Catalog,,Llega al nivel 50
+,Reborn,Catalog,,Renacido
+,Make your first Ascension,Catalog,,Haz tu primera Ascensión
+,Supreme Brain,Catalog,,Cerebro supremo
+,Make 5 Ascensions,Catalog,,Haz 5 Ascensiones
+,Potato Hood,Destinations,,Barrio Papa
+,Brainrot School,Destinations,,Colegio Brainrot
+,Rotten Beach,Destinations,,Playa Podrida
+,Neon Downtown,Destinations,,Centro Neón
+,Cheese District,Destinations,,Distrito Queso
+,Rotten Harbor,Destinations,,Puerto Podrido
+,Menu,Kit Layout,,Menú
+,Training Room,Reactions,,Sala de Entrenamiento
+,Officer Potato,Content,,Patrullero Patata
+,Motorbike Capybara,Content,,Capibara Motorizada
+,Sneaker Shark,Content,,Tiburón Zapatilla
+,K-9 Coffee Maker,Content,,Cafetera K-9
+,Banana Copter,Content,,Helicóptero Banana
+,Commissioner Big Brain,Content,,Comisario Cerebrote
+,Back to The Hideout,Hub,,Volver a La Guarida
+,Safe zone,Hub,,Zona segura
+,Beginner,Hub,,Para empezar
+,Level {level} · Ascensions {ascensions},Hub,,Nivel {level} · Ascensiones {ascensions}
+,Band {name},Hub,,Banda {name}
+,FREE PLOT,Hub,,PARCELA LIBRE
+,"Claim it on the pedestal
+and show your progress",Hub,,"Reclámala en el pedestal
+y muestra tu progreso"
+,Claim plot,Hub,,Reclamar parcela
+,Plot {number},Hub,,Parcela {number}
+,THE HIDEOUT,Hub,,LA GUARIDA
+,Safe zone · claim your plot,Hub,,Zona segura · reclama tu parcela
+,PAINT HERE,SpotProps,,PINTA AQUÍ
+,RING THE BELL,SpotProps,,TOCA EL TIMBRE
+,Deposit Loot,World,,Depositar Botín
+,Hideout,World,,Guarida
+,Remove stars,World,,Quitar estrellas
+,Rescue,init,,Rescatar
+,Prank as a band,init,,Hacer en banda
+,Do a prank,init,,Hacer travesura

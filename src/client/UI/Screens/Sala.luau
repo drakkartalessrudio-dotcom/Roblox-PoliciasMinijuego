@@ -15,24 +15,25 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local Text = require(Shared:WaitForChild("Text"))
 local Format = require(script.Parent.Parent:WaitForChild("Format"))
 
 local Sala = {}
 
 local CHOICES: { [string]: string } = {
-	patata = "🥔 Patata",
-	capibara = "🐹 Capibara",
-	tiburon = "🦈 Tiburón",
-	cafetera = "☕ Cafetera",
-	banana = "🍌 Banana",
-	estrella = "⭐ Estrella",
-	helicoptero = "🚁 Helicóptero",
+	patata = Text.mark("🥔 Potato"),
+	capibara = Text.mark("🐹 Capybara"),
+	tiburon = Text.mark("🦈 Shark"),
+	cafetera = Text.mark("☕ Coffee Maker"),
+	banana = Text.mark("🍌 Banana"),
+	estrella = Text.mark("⭐ Star"),
+	helicoptero = Text.mark("🚁 Helicopter"),
 }
 
 local REASONS: { [string]: string } = {
-	checkin = "Responde el reto para seguir ganando",
-	locked = "En pausa por errores: espera unos minutos",
-	cap = "Tope diario alcanzado: puedes quedarte, pero ya no paga",
+	checkin = Text.mark("Answer the challenge to keep earning"),
+	locked = Text.mark("Paused because of mistakes: wait a few minutes"),
+	cap = Text.mark("Daily cap reached: you can stay, but it no longer pays"),
 }
 
 function Sala.mount(Kit: any)
@@ -54,18 +55,20 @@ function Sala.mount(Kit: any)
 		if not active then
 			return
 		end
-		local progress = `{Format.minutes(used)} de {Format.minutes(cap)} hoy`
+		local progress = Kit.t("{used} of {cap} today", { used = Format.minutes(used), cap = Format.minutes(cap) })
 		if type(reason) == "string" and REASONS[reason] then
-			label.Text = `Entrenando · {progress}\n{REASONS[reason]}`
+			label.Text = Kit.t("Training · {progress}\n{reason}", { progress = progress, reason = Kit.t(REASONS[reason]) })
 		else
-			label.Text = `Entrenando · {progress}\nPróximo check-in en {Format.clock(if type(nextCheck) == "number" then nextCheck else 0)}`
+			label.Text = Kit.t("Training · {progress}\nNext check-in in {time}", { progress = progress, time = Format.clock(if type(nextCheck) == "number" then nextCheck else 0) })
 		end
 	end
 	for _, attribute in { "AfkActive", "AfkReason", "AfkUsed", "AfkCap", "AfkNextCheckIn" } do
 		Kit.bindAttribute(player, attribute, render)
 	end
 
-	local modal = Kit.modal("¿Sigues ahí?")
+	Kit.bindLocale(render)
+
+	local modal = Kit.modal(Kit.t("Still there?"))
 	local prompt = Kit.label({ text = "", kind = "heading", parent = modal.content, size = UDim2.fromOffset(300, 36) })
 	local field = Instance.new("Frame")
 	field.Name = "Reto"
@@ -80,7 +83,7 @@ function Sala.mount(Kit: any)
 		for _, child in field:GetChildren() do
 			child:Destroy()
 		end
-		prompt.Text = `Toca: {CHOICES[spec.target] or spec.target}`
+		prompt.Text = Kit.t("Tap: {choice}", { choice = Kit.t(CHOICES[spec.target] or spec.target) })
 		-- Lugares al azar: dos columnas por cuatro filas.
 		local slots = {}
 		for slot = 0, 7 do
@@ -93,7 +96,7 @@ function Sala.mount(Kit: any)
 		for index, choice in spec.options do
 			local slot = slots[index]
 			local button = Kit.button({
-				text = CHOICES[choice] or choice,
+				text = Kit.t(CHOICES[choice] or choice),
 				variant = "secondary",
 				parent = field,
 				onActivated = function()

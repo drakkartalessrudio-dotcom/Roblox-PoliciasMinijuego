@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared:WaitForChild("Catalog"))
 local Net = require(Shared:WaitForChild("Net"))
+local Text = require(Shared:WaitForChild("Text"))
 
 local Actions = {}
 
@@ -34,12 +35,12 @@ function Actions.mount(Kit: any)
 		table.insert(entries, { button = button, id = id, label = label, owned = owned })
 	end
 
-	add("dash", "Embestida", function()
+	add("dash", Text.mark("Dash"), function()
 		return true
 	end, function()
 		Net.send("use_tool", { id = "dash", direction = aimDirection() })
 	end)
-	add("push", "Empujón", function()
+	add("push", Text.mark("Shove"), function()
 		return true
 	end, function()
 		Net.send("use_tool", { id = "push", direction = aimDirection() })
@@ -52,7 +53,7 @@ function Actions.mount(Kit: any)
 		end)
 	end
 	local deposit = Kit.button({
-		text = "Depositar",
+		text = Kit.t("Deposit"),
 		variant = "primary",
 		parent = slot,
 		onActivated = function()
@@ -60,17 +61,30 @@ function Actions.mount(Kit: any)
 		end,
 	})
 
+	-- En pantallas bajas (celular en horizontal) los botones se angostan para que quepan
+	-- dos por fila junto al botón de salto; el slot pasa los que sobran a otra fila.
+	local normalWidth = deposit.Size.X.Offset
+	Kit.bindCompact(function(isCompact: boolean)
+		local width = if isCompact then 104 else normalWidth
+		for _, entry in entries do
+			entry.button.Size = UDim2.fromOffset(width, entry.button.Size.Y.Offset)
+		end
+		deposit.Size = UDim2.fromOffset(width, deposit.Size.Y.Offset)
+	end)
+
 	local function refresh()
 		local now = Workspace:GetServerTimeNow()
 		for _, entry in entries do
 			entry.button.Visible = entry.owned()
 			local readyAt = player:GetAttribute(`ToolReady_{entry.id}`)
 			local remaining = if type(readyAt) == "number" then readyAt - now else 0
-			entry.button.Text = if remaining > 0.1 then `{entry.label} {math.ceil(remaining)}s` else entry.label
+			local label = Kit.t(entry.label)
+			entry.button.Text = if remaining > 0.1 then `{label} {math.ceil(remaining)}s` else label
 			entry.button.BackgroundTransparency = if remaining > 0.1 then 0.5 else 0
 		end
 		local loot = player:GetAttribute("Botin")
 		local stars = player:GetAttribute("Stars")
+		deposit.Text = Kit.t("Deposit")
 		deposit.Visible = player:GetAttribute("Pass_phone") == true and type(loot) == "number" and loot > 0 and stars == 0
 	end
 

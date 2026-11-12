@@ -35,6 +35,7 @@ local RunService = game:GetService("RunService")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Signal = require(ReplicatedStorage.Shared.Signal)
+local Text = require(ReplicatedStorage.Shared.Text)
 local Tuning = require(ReplicatedStorage.Shared.Tuning)
 local AlbumData = require(script.AlbumData)
 
@@ -107,7 +108,7 @@ end
 
 local function createPrompt(spot: Spot)
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = if spot.def.coop then "Hacer en banda" else "Hacer travesura"
+	prompt.ActionText = if spot.def.coop then Text.mark("Prank as a band") else Text.mark("Do a prank")
 	prompt.ObjectText = spot.def.name
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = Tuning.get("Mischief.StartRange")

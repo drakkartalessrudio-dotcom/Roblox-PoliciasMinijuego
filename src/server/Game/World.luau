@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Signal = require(ReplicatedStorage.Shared.Signal)
+local Text = require(ReplicatedStorage.Shared.Text)
 local Telemetry = require(ServerScriptService.Server.Telemetry)
 local Tuning = require(ReplicatedStorage.Shared.Tuning)
 local Areas = require(ServerScriptService.Server.Modules.Areas)
@@ -104,7 +105,7 @@ end
 
 function World.start()
 	for _, part in Areas.parts("guarida") do
-		addPrompt(part, "Depositar Botín", "Guarida", Tuning.get("Deposit.HoldSeconds"), function(player)
+		addPrompt(part, Text.mark("Deposit Loot"), Text.mark("Hideout"), Tuning.get("Deposit.HoldSeconds"), function(player)
 			local ok, reason, amount = World.deposit(player)
 			if not ok and reason ~= "empty" then
 				Net.send(player, "notify", { kind = "error", code = reason })
@@ -114,7 +115,7 @@ function World.start()
 		end)
 	end
 	for _, part in Areas.parts("payspray") do
-		addPrompt(part, "Quitar estrellas", "Pay'n'Spray", 0.5, function(player)
+		addPrompt(part, Text.mark("Remove stars"), "Pay'n'Spray", 0.5, function(player)
 			local ok, reason = World.spray(player)
 			if not ok then
 				Net.send(player, "notify", { kind = "error", code = reason })

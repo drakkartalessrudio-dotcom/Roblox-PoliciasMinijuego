@@ -472,7 +472,7 @@ Los seis distritos y La Guarida son **niveles de un único place** (cada uno es 
 - **PC:** mover con WASD, Shift opcional no requerido; clic/E para travesuras, Q para Dash, 1–5 herramientas.
 - **Celular y tableta:** joystick, botones grandes de acción (travesura, dash, herramientas) a la derecha, sin tapar el chat ni la barra superior; los minijuegos usan un dedo (trazo, toque, mantener). Auto-apunte para las herramientas.
 - **Consola:** posterior.
-- **HUD:** Botín (con tope), Dinero, estrellas con calor, barra de XP, mini-radar de policías (si Sigilo lo permite), cooldowns de herramientas.
+- **HUD (contextual, ver `design/UI.md`):** en calma, nivel con barra de XP, Dinero y Botín (con tope); en persecución, las estrellas con sus casillas vacías (el panel no existe sin estrellas) y el Botín, que es lo que se arriesga; mini-radar de policías (si Sigilo lo permite) y cooldowns de herramientas.
 - **Accesibilidad:** destellos de sirena opcionales, daltonismo (estrellas con forma y no solo color), subtítulos para los gritos.
 
 ## Estado y economía

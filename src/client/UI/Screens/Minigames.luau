@@ -71,7 +71,7 @@ function Minigames.mount(Kit: any)
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = area
 	Kit.button({
-		text = "Cancelar",
+		text = Kit.t("Cancel"),
 		variant = "secondary",
 		parent = window,
 		onActivated = function()
@@ -97,7 +97,7 @@ function Minigames.mount(Kit: any)
 		end
 		runId += 1
 		clearArea()
-		info.Text = if success then "¡Listo!" else "Fallaste"
+		info.Text = if success then Kit.t("Done!") else Kit.t("You failed")
 		if success then
 			local minimum = (Tuning.get("Mischief.MinDurationRatio") + 0.06) * spec.duration
 			local wait = minimum - (os.clock() - startedAt)
@@ -126,7 +126,7 @@ function Minigames.mount(Kit: any)
 				slots[index], slots[pick] = slots[pick], slots[index]
 			end
 			local nextNumber = 1
-			info.Text = "Toca los números en orden"
+			info.Text = Kit.t("Tap the numbers in order")
 			for number = 1, count do
 				local slot = slots[number]
 				local x = (slot % 5) * (AREA.X / 5) + (AREA.X / 10) - 26 + math.random(-6, 6)
@@ -152,14 +152,14 @@ function Minigames.mount(Kit: any)
 		elseif kind == "mash" then
 			local taps = spec.game.taps or 14
 			local count = 0
-			info.Text = `Toca rápido: 0/{taps}`
+			info.Text = Kit.t("Tap fast: {count}/{taps}", { count = 0, taps = taps })
 			local button = Kit.button({
-				text = "¡Toca!",
+				text = Kit.t("Tap!"),
 				variant = "primary",
 				parent = area,
 				onActivated = function()
 					count += 1
-					info.Text = `Toca rápido: {count}/{taps}`
+					info.Text = Kit.t("Tap fast: {count}/{taps}", { count = count, taps = taps })
 					if count >= taps then
 						done(true)
 					end
@@ -171,8 +171,8 @@ function Minigames.mount(Kit: any)
 			local need = (spec.game.seconds or 8) * 0.75
 			local held = 0
 			local holding = false
-			info.Text = "Mantén pulsado sin soltar"
-			local button = Kit.button({ text = "Mantén", variant = "primary", parent = area, onActivated = function() end })
+			info.Text = Kit.t("Hold down without letting go")
+			local button = Kit.button({ text = Kit.t("Hold"), variant = "primary", parent = area, onActivated = function() end })
 			button.Size = UDim2.fromOffset(200, 90)
 			button.Position = UDim2.fromOffset((AREA.X - 200) / 2, (AREA.Y - 90) / 2)
 			local function isPress(input: InputObject): boolean
@@ -197,7 +197,7 @@ function Minigames.mount(Kit: any)
 				end
 				if holding then
 					held += dt
-					info.Text = `Mantén… {math.floor(held / need * 100)}%`
+					info.Text = Kit.t("Hold… {percent}%", { percent = math.floor(held / need * 100) })
 					if held >= need then
 						connection:Disconnect()
 						done(true)
@@ -241,9 +241,9 @@ function Minigames.mount(Kit: any)
 				local alpha = if phase < 1 then phase else 2 - phase
 				marker.Position = UDim2.fromOffset(alpha * (trackWidth - 8), 0)
 			end)
-			info.Text = `Toca cuando la marca pase por la zona: 0/{beats}`
+			info.Text = Kit.t("Tap when the marker crosses the zone: {count}/{beats}", { count = 0, beats = beats })
 			local button = Kit.button({
-				text = "¡Ya!",
+				text = Kit.t("Now!"),
 				variant = "primary",
 				parent = area,
 				onActivated = function()
@@ -253,7 +253,7 @@ function Minigames.mount(Kit: any)
 						hits += 1
 					end
 					presses += 1
-					info.Text = `Toca cuando la marca pase por la zona: {presses}/{beats}`
+					info.Text = Kit.t("Tap when the marker crosses the zone: {count}/{beats}", { count = presses, beats = beats })
 					placeZone()
 					if presses >= beats then
 						connection:Disconnect()
@@ -272,7 +272,7 @@ function Minigames.mount(Kit: any)
 			local buttons = {}
 			local showing = true
 			local progress = 0
-			info.Text = "Mira la secuencia…"
+			info.Text = Kit.t("Watch the sequence…")
 			local function flash(button: TextButton)
 				local original = button.BackgroundColor3
 				button.BackgroundColor3 = Style.color("interactive")
@@ -312,7 +312,7 @@ function Minigames.mount(Kit: any)
 					flash(buttons[index])
 				end
 				showing = false
-				info.Text = "Ahora repítela"
+				info.Text = Kit.t("Now repeat it")
 			end)
 		else
 			done(false)
@@ -324,7 +324,7 @@ function Minigames.mount(Kit: any)
 		local token = runId
 		clearArea()
 		window.Visible = true
-		title.Text = if spec.coop then `{spec.name} · Banda x{spec.party}` else spec.name
+		title.Text = if spec.coop then Kit.t("{name} · Band x{count}", { name = Kit.t(spec.name), count = spec.party }) else Kit.t(spec.name)
 		local startedAt = os.clock()
 		local finished = false
 		local function done(success: boolean)
@@ -353,7 +353,7 @@ function Minigames.mount(Kit: any)
 			return
 		end
 		if spec.game.type == "timbrazo" then
-			Kit.toast(`¡Corre! Aléjate {Tuning.get("Mischief.TimbrazoDistance")} studs del timbre`, Tuning.get("Mischief.TimbrazoSeconds"))
+			Kit.toast(Kit.t("Run! Get {distance} studs away from the doorbell", { distance = Tuning.get("Mischief.TimbrazoDistance") }), Tuning.get("Mischief.TimbrazoSeconds"))
 			return
 		end
 		play(spec)

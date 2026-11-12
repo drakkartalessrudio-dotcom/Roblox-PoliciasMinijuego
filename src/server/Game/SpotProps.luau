@@ -27,6 +27,7 @@ local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Destinations = require(ReplicatedStorage.Shared.Destinations)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Style = require(ReplicatedStorage.Shared.Style)
+local Text = require(ReplicatedStorage.Shared.Text)
 local Tuning = require(ReplicatedStorage.Shared.Tuning)
 local Areas = require(ServerScriptService.Server.Modules.Areas)
 local Mischief = require(ServerScriptService.Server.Modules.Mischief)
@@ -373,7 +374,7 @@ local function buildGraffiti(spot: Spot, ground: number): Prop
 	standing(builder, "Puddle", 2.2, 0.06, CFrame.new(width / 2 - 1.6, 0.03, -front - 1.8), paint("violet"))
 
 	if spot.tutorial then
-		addSign(builder, "PINTA AQUÍ", 0, height + 2.4, thickness / 2 - 0.2, 8)
+		addSign(builder, Text.mark("PAINT HERE"), 0, height + 2.4, thickness / 2 - 0.2, 8)
 	end
 
 	-- Estallido de confeti de pintura al terminar.
@@ -535,7 +536,7 @@ local function buildDoorbell(spot: Spot, ground: number): Prop
 	add(builder, "MatStripe", Vector3.new(2.4, 0.09, 0.3), CFrame.new(0, 0.045, 2.7), Style.color("text"), Enum.Material.Fabric)
 
 	if spot.tutorial then
-		addSign(builder, "TOCA EL TIMBRE", 0, height + 2.7, -0.2, 8)
+		addSign(builder, Text.mark("RING THE BELL"), 0, height + 2.7, -0.2, 8)
 	end
 	model.Parent = folder
 

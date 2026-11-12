@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Destinations = require(ReplicatedStorage.Shared.Destinations)
+local Text = require(ReplicatedStorage.Shared.Text)
 local Tuning = require(ReplicatedStorage.Shared.Tuning)
 
 local Catalog = {}
@@ -15,14 +16,14 @@ export type UpgradeDef = { id: string, name: string, configKey: string, descript
 
 -- Mejoras en el orden en que las muestra la tienda.
 Catalog.upgrades = {
-	{ id = "zapatillas", name = "Zapatillas", configKey = "Zapatillas", group = "Travesuras", description = "+1,5 de velocidad por nivel" },
-	{ id = "sigilo", name = "Sigilo", configKey = "Sigilo", group = "Travesuras", description = "−4 % de visión y ruido por nivel" },
-	{ id = "bolsillos", name = "Bolsillos", configKey = "Bolsillos", group = "Travesuras", description = "Más capacidad de Botín y menos pérdida al arresto" },
-	{ id = "manos", name = "Manos rápidas", configKey = "Manos", group = "Travesuras", description = "−4 % de duración de los minijuegos por nivel" },
-	{ id = "fortachon", name = "Fortachón", configKey = "Fortachon", group = "Travesuras", description = "+8 % de poder de embestida por nivel" },
-	{ id = "cinta", name = "Cinta", configKey = "Cinta", group = "Sala", description = "+2 % de ganancia AFK por nivel" },
-	{ id = "bateria", name = "Batería", configKey = "Bateria", group = "Sala", description = "Más tiempo entre check-ins" },
-	{ id = "gimnasio", name = "Gimnasio", configKey = "Gimnasio", group = "Sala", description = "+8 min de tope diario por nivel" },
+	{ id = "zapatillas", name = Text.mark("Sneakers"), configKey = "Zapatillas", group = "Travesuras", description = Text.mark("+1.5 speed per level") },
+	{ id = "sigilo", name = Text.mark("Stealth"), configKey = "Sigilo", group = "Travesuras", description = Text.mark("−4% vision and noise per level") },
+	{ id = "bolsillos", name = Text.mark("Pockets"), configKey = "Bolsillos", group = "Travesuras", description = Text.mark("More Loot capacity and less lost when arrested") },
+	{ id = "manos", name = Text.mark("Quick Hands"), configKey = "Manos", group = "Travesuras", description = Text.mark("−4% minigame duration per level") },
+	{ id = "fortachon", name = Text.mark("Muscleman"), configKey = "Fortachon", group = "Travesuras", description = Text.mark("+8% dash power per level") },
+	{ id = "cinta", name = Text.mark("Treadmill"), configKey = "Cinta", group = "Sala", description = Text.mark("+2% AFK earnings per level") },
+	{ id = "bateria", name = Text.mark("Battery"), configKey = "Bateria", group = "Sala", description = Text.mark("More time between check-ins") },
+	{ id = "gimnasio", name = Text.mark("Gym"), configKey = "Gimnasio", group = "Sala", description = Text.mark("+8 min daily cap per level") },
 } :: { UpgradeDef }
 
 Catalog.upgradeById = {} :: { [string]: UpgradeDef }
@@ -49,11 +50,11 @@ end
 export type ToolDef = { id: string, name: string, configKey: string, hotkey: Enum.KeyCode, description: string }
 
 Catalog.tools = {
-	{ id = "tarta", name = "Tarta", configKey = "Tarta", hotkey = Enum.KeyCode.One, description = "Aturde a un policía 2 s" },
-	{ id = "banana", name = "Banana", configKey = "Banana", hotkey = Enum.KeyCode.Two, description = "Trampa: resbala a un policía 3 s" },
-	{ id = "humo", name = "Bomba de confeti", configKey = "Humo", hotkey = Enum.KeyCode.Three, description = "Los policías pierden la vista 5 s" },
-	{ id = "patineta", name = "Patineta turbo", configKey = "Patineta", hotkey = Enum.KeyCode.Four, description = "+35 % de velocidad 8 s" },
-	{ id = "senuelo", name = "Señuelo", configKey = "Senuelo", hotkey = Enum.KeyCode.Five, description = "Un muñeco que los policías persiguen 6 s" },
+	{ id = "tarta", name = Text.mark("Pie"), configKey = "Tarta", hotkey = Enum.KeyCode.One, description = Text.mark("Stuns a cop for 2 s") },
+	{ id = "banana", name = Text.mark("Banana"), configKey = "Banana", hotkey = Enum.KeyCode.Two, description = Text.mark("Trap: makes a cop slip for 3 s") },
+	{ id = "humo", name = Text.mark("Confetti Bomb"), configKey = "Humo", hotkey = Enum.KeyCode.Three, description = Text.mark("Cops lose sight of you for 5 s") },
+	{ id = "patineta", name = Text.mark("Turbo Skateboard"), configKey = "Patineta", hotkey = Enum.KeyCode.Four, description = Text.mark("+35% speed for 8 s") },
+	{ id = "senuelo", name = Text.mark("Decoy"), configKey = "Senuelo", hotkey = Enum.KeyCode.Five, description = Text.mark("A dummy the cops chase for 6 s") },
 } :: { ToolDef }
 
 Catalog.toolById = {} :: { [string]: ToolDef }
@@ -64,10 +65,10 @@ end
 export type PerkDef = { id: string, name: string, configKey: string, description: string }
 
 Catalog.perks = {
-	{ id = "pies_de_rayo", name = "Pies de rayo", configKey = "PiesDeRayo", description = "+1 de velocidad por nivel" },
-	{ id = "sigilo_innato", name = "Sigilo innato", configKey = "SigiloInnato", description = "−3 % de detección por nivel" },
-	{ id = "capital_inicial", name = "Capital inicial", configKey = "CapitalInicial", description = "+$300 × nivel al empezar cada carrera" },
-	{ id = "sangre_fria", name = "Sangre fría", configKey = "SangreFria", description = "+8 % de bajada del calor por nivel" },
+	{ id = "pies_de_rayo", name = Text.mark("Lightning Feet"), configKey = "PiesDeRayo", description = Text.mark("+1 speed per level") },
+	{ id = "sigilo_innato", name = Text.mark("Natural Stealth"), configKey = "SigiloInnato", description = Text.mark("−3% detection per level") },
+	{ id = "capital_inicial", name = Text.mark("Starting Capital"), configKey = "CapitalInicial", description = Text.mark("+$300 × level at the start of each run") },
+	{ id = "sangre_fria", name = Text.mark("Cold Blood"), configKey = "SangreFria", description = Text.mark("+8% heat decay per level") },
 } :: { PerkDef }
 
 Catalog.perkById = {} :: { [string]: PerkDef }
@@ -91,20 +92,20 @@ export type MischiefDef = {
 }
 
 Catalog.mischiefs = {
-	{ id = "Graffiti", zone = "mischief_graffiti", name = "Graffiti", game = { type = "sequence", count = 6 }, tag = "murals_painted" },
-	{ id = "Timbrazo", zone = "mischief_timbrazo", name = "Timbrazo y a correr", game = { type = "timbrazo" } },
-	{ id = "Hidrante", zone = "mischief_hidrante", name = "Hidrante", game = { type = "hold", seconds = 8 } },
-	{ id = "Carrito", zone = "mischief_carrito", name = "Birlar del carrito", game = { type = "timing", count = 3 } },
-	{ id = "Castillo", zone = "mischief_castillo", name = "Castillo de arena", game = { type = "mash", taps = 14 } },
-	{ id = "Sombrillas", zone = "mischief_sombrillas", name = "Sombrillas voladoras", game = { type = "sequence", count = 4 } },
-	{ id = "Bocinas", zone = "mischief_bocinas", name = "Concierto de bocinas", game = { type = "timing", count = 4 } },
-	{ id = "Semaforos", zone = "mischief_semaforos", name = "Semáforos locos", game = { type = "memory", count = 4 } },
-	{ id = "Cajero", zone = "mischief_cajero", name = "Cajero glitcheado", game = { type = "mash", taps = 18 } },
-	{ id = "Estatua", zone = "mischief_estatua", name = "Estatua con bigote", game = { type = "timing", count = 5 } },
-	{ id = "Contenedor", zone = "mischief_contenedor", name = "Contenedor misterioso", game = { type = "memory", count = 3 } },
-	{ id = "MuralGigante", zone = "coop_mural", name = "Mural Gigante", game = { type = "sequence", count = 8 }, coop = true, tag = "murals_painted" },
-	{ id = "Sinfonia", zone = "coop_sinfonia", name = "Sinfonía de bocinas", game = { type = "timing", count = 6 }, coop = true },
-	{ id = "CajaFuerte", zone = "coop_cajafuerte", name = "Caja Fuerte del Queso", game = { type = "hold", seconds = 12 }, coop = true },
+	{ id = "Graffiti", zone = "mischief_graffiti", name = Text.mark("Graffiti"), game = { type = "sequence", count = 6 }, tag = "murals_painted" },
+	{ id = "Timbrazo", zone = "mischief_timbrazo", name = Text.mark("Ding-Dong Dash"), game = { type = "timbrazo" } },
+	{ id = "Hidrante", zone = "mischief_hidrante", name = Text.mark("Fire Hydrant"), game = { type = "hold", seconds = 8 } },
+	{ id = "Carrito", zone = "mischief_carrito", name = Text.mark("Cart Swipe"), game = { type = "timing", count = 3 } },
+	{ id = "Castillo", zone = "mischief_castillo", name = Text.mark("Sandcastle"), game = { type = "mash", taps = 14 } },
+	{ id = "Sombrillas", zone = "mischief_sombrillas", name = Text.mark("Flying Umbrellas"), game = { type = "sequence", count = 4 } },
+	{ id = "Bocinas", zone = "mischief_bocinas", name = Text.mark("Horn Concert"), game = { type = "timing", count = 4 } },
+	{ id = "Semaforos", zone = "mischief_semaforos", name = Text.mark("Crazy Traffic Lights"), game = { type = "memory", count = 4 } },
+	{ id = "Cajero", zone = "mischief_cajero", name = Text.mark("Glitchy ATM"), game = { type = "mash", taps = 18 } },
+	{ id = "Estatua", zone = "mischief_estatua", name = Text.mark("Mustache Statue"), game = { type = "timing", count = 5 } },
+	{ id = "Contenedor", zone = "mischief_contenedor", name = Text.mark("Mystery Dumpster"), game = { type = "memory", count = 3 } },
+	{ id = "MuralGigante", zone = "coop_mural", name = Text.mark("Giant Mural"), game = { type = "sequence", count = 8 }, coop = true, tag = "murals_painted" },
+	{ id = "Sinfonia", zone = "coop_sinfonia", name = Text.mark("Horn Symphony"), game = { type = "timing", count = 6 }, coop = true },
+	{ id = "CajaFuerte", zone = "coop_cajafuerte", name = Text.mark("Cheese Vault"), game = { type = "hold", seconds = 12 }, coop = true },
 } :: { MischiefDef }
 
 Catalog.mischiefByZone = {} :: { [string]: MischiefDef }
@@ -161,33 +162,34 @@ end
 
 -- Misiones diarias (el servidor sortea Daily.QuestCount) y el cartel semanal.
 Catalog.dailyQuests = {
-	{ id = "pinta_muros", text = "Pinta 3 muros", stat = "murals_painted", goal = 3 },
-	{ id = "escapa_3", text = "Escapa con 3 estrellas o más", stat = "escapes_3star", goal = 1 },
-	{ id = "derriba_5", text = "Derriba 5 policías", stat = "cop_knockdowns", goal = 5 },
-	{ id = "travesuras_8", text = "Haz 8 travesuras", stat = "mischief_total", goal = 8 },
-	{ id = "deposita_3", text = "Deposita tu Botín 3 veces", stat = "deposits", goal = 3 },
-	{ id = "banda_2", text = "Hagan 2 travesuras de banda", stat = "band_mischiefs", goal = 2 },
+	{ id = "pinta_muros", text = Text.mark("Paint 3 walls"), stat = "murals_painted", goal = 3 },
+	{ id = "escapa_3", text = Text.mark("Escape with 3 stars or more"), stat = "escapes_3star", goal = 1 },
+	{ id = "derriba_5", text = Text.mark("Knock down 5 cops"), stat = "cop_knockdowns", goal = 5 },
+	{ id = "travesuras_8", text = Text.mark("Pull off 8 pranks"), stat = "mischief_total", goal = 8 },
+	{ id = "deposita_3", text = Text.mark("Deposit your Loot 3 times"), stat = "deposits", goal = 3 },
+	{ id = "banda_2", text = Text.mark("Pull off 2 band pranks"), stat = "band_mischiefs", goal = 2 },
 }
 Catalog.dailyById = {} :: { [string]: { id: string, text: string, stat: string, goal: number } }
 for _, quest in Catalog.dailyQuests do
 	Catalog.dailyById[quest.id] = quest
 end
-Catalog.weeklyQuest = { id = "se_busca", text = "Se Busca: alcanza 5 estrellas 3 veces", stat = "stars5_reached", goal = 3 }
+Catalog.weeklyQuest = { id = "se_busca", text = Text.mark("Most Wanted: reach 5 stars 3 times"), stat = "stars5_reached", goal = 3 }
 
 -- Cosméticos: slot, precio en Dinero (0 = no se compra con Dinero) y de dónde salen.
 Catalog.cosmetics = {
-	{ id = "skin_gorra", name = "Gorra torcida", slot = "skin", cost = 500, source = "shop" },
-	{ id = "skin_capa", name = "Capa de travieso", slot = "skin", cost = 3000, source = "shop" },
-	{ id = "aura_confeti", name = "Aura de confeti", slot = "aura", cost = 1500, source = "shop" },
-	{ id = "aura_vip", name = "Aura Brainrot VIP", slot = "aura", cost = 0, source = "gamepass" },
-	{ id = "estela_arcoiris", name = "Estela arcoíris", slot = "trail", cost = 5000, source = "shop" },
-	{ id = "cinta_dorada", name = "Cinta dorada", slot = "cinta", cost = 2000, source = "shop" },
-	{ id = "cinta_neon", name = "Cinta neón", slot = "cinta", cost = 5000, source = "shop" },
+	{ id = "skin_gorra", name = Text.mark("Crooked Cap"), slot = "skin", cost = 500, source = "shop" },
+	{ id = "skin_capa", name = Text.mark("Prankster Cape"), slot = "skin", cost = 3000, source = "shop" },
+	{ id = "aura_confeti", name = Text.mark("Confetti Aura"), slot = "aura", cost = 1500, source = "shop" },
+	{ id = "aura_vip", name = Text.mark("Brainrot VIP Aura"), slot = "aura", cost = 0, source = "gamepass" },
+	{ id = "estela_arcoiris", name = Text.mark("Rainbow Trail"), slot = "trail", cost = 5000, source = "shop" },
+	{ id = "cinta_dorada", name = Text.mark("Golden Headband"), slot = "cinta", cost = 2000, source = "shop" },
+	{ id = "cinta_neon", name = Text.mark("Neon Headband"), slot = "cinta", cost = 5000, source = "shop" },
 }
+local BADGE_NAME = Text.mark("Ascension Badge {index}") -- la UI lo muestra con Kit.t(name, nameArgs)
 for index = 1, 10 do
-	table.insert(Catalog.cosmetics, { id = `badge_asc_{index}`, name = `Distintivo de Ascensión {index}`, slot = "badge", cost = 0, source = "level" })
+	table.insert(Catalog.cosmetics, { id = `badge_asc_{index}`, name = BADGE_NAME, nameArgs = { index = index }, slot = "badge", cost = 0, source = "level" })
 end
-Catalog.cosmeticById = {} :: { [string]: { id: string, name: string, slot: string, cost: number, source: string } }
+Catalog.cosmeticById = {} :: { [string]: { id: string, name: string, nameArgs: { [string]: any }?, slot: string, cost: number, source: string } }
 for _, cosmetic in Catalog.cosmetics do
 	Catalog.cosmeticById[cosmetic.id] = cosmetic
 end
@@ -205,25 +207,25 @@ export type AchievementDef = { id: string, name: string, description: string, me
 -- Ascensiones, álbum). `metric` es "stat:<contador>" o una de: level, ascensions, album.
 -- El nivel cuenta el más alto alcanzado, así que la Ascensión no los quita.
 Catalog.achievements = {
-	{ id = "first_prank", name = "Primera travesura", description = "Completa una travesura", metric = "stat:mischief_total", goal = 1 },
-	{ id = "prankster", name = "Travieso", description = "Completa 25 travesuras", metric = "stat:mischief_total", goal = 25 },
-	{ id = "chaos_master", name = "Maestro del caos", description = "Completa 250 travesuras", metric = "stat:mischief_total", goal = 250 },
-	{ id = "street_artist", name = "Artista callejero", description = "Pinta 10 murales", metric = "stat:murals_painted", goal = 10 },
-	{ id = "collector", name = "Coleccionista", description = "Desbloquea 15 diseños del álbum", metric = "album", goal = 15 },
-	{ id = "slippery", name = "Escurridizo", description = "Escapa de la policía 5 veces", metric = "stat:escapes", goal = 5 },
-	{ id = "elite_runner", name = "Fugitivo de élite", description = "Escapa 3 veces con 3 estrellas o más", metric = "stat:escapes_3star", goal = 3 },
-	{ id = "most_wanted", name = "El más buscado", description = "Llega a 5 estrellas", metric = "stat:stars5_reached", goal = 1 },
-	{ id = "regular", name = "Cliente frecuente", description = "Que te arresten 10 veces", metric = "stat:arrests", goal = 10 },
-	{ id = "cop_bowler", name = "Derribapolicías", description = "Derriba 25 policías", metric = "stat:cop_knockdowns", goal = 25 },
-	{ id = "saver", name = "Ahorrador", description = "Deposita el Botín 20 veces", metric = "stat:deposits", goal = 20 },
-	{ id = "accomplice", name = "Compinche", description = "Haz 5 travesuras de banda", metric = "stat:band_mischiefs", goal = 5 },
-	{ id = "band_hero", name = "Héroe de la banda", description = "Rescata a 3 compañeros arrestados", metric = "stat:band_rescues", goal = 3 },
-	{ id = "boss_hunter", name = "Cazador de jefes", description = "Derrota al Comisario Cerebrote", metric = "stat:comisario_defeated", goal = 1 },
-	{ id = "level_10", name = "Calentando", description = "Llega al nivel 10", metric = "level", goal = 10 },
-	{ id = "level_25", name = "Ya corres", description = "Llega al nivel 25", metric = "level", goal = 25 },
-	{ id = "level_50", name = "Leyenda del barrio", description = "Llega al nivel 50", metric = "level", goal = 50 },
-	{ id = "reborn", name = "Renacido", description = "Haz tu primera Ascensión", metric = "ascensions", goal = 1 },
-	{ id = "ascended_5", name = "Cerebro supremo", description = "Haz 5 Ascensiones", metric = "ascensions", goal = 5 },
+	{ id = "first_prank", name = Text.mark("First Prank"), description = Text.mark("Complete a prank"), metric = "stat:mischief_total", goal = 1 },
+	{ id = "prankster", name = Text.mark("Prankster"), description = Text.mark("Complete 25 pranks"), metric = "stat:mischief_total", goal = 25 },
+	{ id = "chaos_master", name = Text.mark("Chaos Master"), description = Text.mark("Complete 250 pranks"), metric = "stat:mischief_total", goal = 250 },
+	{ id = "street_artist", name = Text.mark("Street Artist"), description = Text.mark("Paint 10 murals"), metric = "stat:murals_painted", goal = 10 },
+	{ id = "collector", name = Text.mark("Collector"), description = Text.mark("Unlock 15 album designs"), metric = "album", goal = 15 },
+	{ id = "slippery", name = Text.mark("Slippery"), description = Text.mark("Escape the cops 5 times"), metric = "stat:escapes", goal = 5 },
+	{ id = "elite_runner", name = Text.mark("Elite Fugitive"), description = Text.mark("Escape 3 times with 3 stars or more"), metric = "stat:escapes_3star", goal = 3 },
+	{ id = "most_wanted", name = Text.mark("Most Wanted"), description = Text.mark("Reach 5 stars"), metric = "stat:stars5_reached", goal = 1 },
+	{ id = "regular", name = Text.mark("Regular Customer"), description = Text.mark("Get arrested 10 times"), metric = "stat:arrests", goal = 10 },
+	{ id = "cop_bowler", name = Text.mark("Cop Bowler"), description = Text.mark("Knock down 25 cops"), metric = "stat:cop_knockdowns", goal = 25 },
+	{ id = "saver", name = Text.mark("Saver"), description = Text.mark("Deposit your Loot 20 times"), metric = "stat:deposits", goal = 20 },
+	{ id = "accomplice", name = Text.mark("Accomplice"), description = Text.mark("Pull off 5 band pranks"), metric = "stat:band_mischiefs", goal = 5 },
+	{ id = "band_hero", name = Text.mark("Band Hero"), description = Text.mark("Rescue 3 arrested bandmates"), metric = "stat:band_rescues", goal = 3 },
+	{ id = "boss_hunter", name = Text.mark("Boss Hunter"), description = Text.mark("Defeat Commissioner Bigbrain"), metric = "stat:comisario_defeated", goal = 1 },
+	{ id = "level_10", name = Text.mark("Warming Up"), description = Text.mark("Reach level 10"), metric = "level", goal = 10 },
+	{ id = "level_25", name = Text.mark("Now You're Running"), description = Text.mark("Reach level 25"), metric = "level", goal = 25 },
+	{ id = "level_50", name = Text.mark("Neighborhood Legend"), description = Text.mark("Reach level 50"), metric = "level", goal = 50 },
+	{ id = "reborn", name = Text.mark("Reborn"), description = Text.mark("Make your first Ascension"), metric = "ascensions", goal = 1 },
+	{ id = "ascended_5", name = Text.mark("Supreme Brain"), description = Text.mark("Make 5 Ascensions"), metric = "ascensions", goal = 5 },
 } :: { AchievementDef }
 
 Catalog.achievementById = {} :: { [string]: AchievementDef }

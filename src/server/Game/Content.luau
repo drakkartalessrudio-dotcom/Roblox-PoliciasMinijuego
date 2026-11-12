@@ -4,6 +4,9 @@
 	Cambiar el juego (un policía nuevo, un nombre, una oferta) solo toca este archivo.
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Text = require(ReplicatedStorage.Shared.Text)
 local CopModels = require(script.Parent.CopModels)
 
 local Content = {}
@@ -11,22 +14,22 @@ local Content = {}
 -- Policías: id, clave en Config.Cops y aspecto. El Helicóptero y el Comisario tienen reglas propias y son
 -- cazadores (`hunter`): van a por el jugador con más estrellas, no al más cercano.
 Content.copTypes = {
-	patata = { id = "patata", configKey = "Patata", name = "Patrullero Patata", build = function()
+	patata = { id = "patata", configKey = "Patata", name = Text.mark("Officer Potato"), build = function()
 		return CopModels.build("patata")
 	end },
-	capibara = { id = "capibara", configKey = "Capibara", name = "Capibara Motorizada", build = function()
+	capibara = { id = "capibara", configKey = "Capibara", name = Text.mark("Motorbike Capybara"), build = function()
 		return CopModels.build("capibara")
 	end },
-	tiburon = { id = "tiburon", configKey = "Tiburon", name = "Tiburón Zapatilla", build = function()
+	tiburon = { id = "tiburon", configKey = "Tiburon", name = Text.mark("Sneaker Shark"), build = function()
 		return CopModels.build("tiburon")
 	end },
-	cafetera = { id = "cafetera", configKey = "Cafetera", name = "Cafetera K-9", build = function()
+	cafetera = { id = "cafetera", configKey = "Cafetera", name = Text.mark("K-9 Coffee Maker"), build = function()
 		return CopModels.build("cafetera")
 	end },
-	helicoptero = { id = "helicoptero", configKey = "Helicoptero", name = "Helicóptero Banana", flying = true, hunter = true, build = function()
+	helicoptero = { id = "helicoptero", configKey = "Helicoptero", name = Text.mark("Banana Copter"), flying = true, hunter = true, build = function()
 		return CopModels.build("helicoptero")
 	end },
-	comisario = { id = "comisario", configKey = "Comisario", name = "Comisario Cerebrote", boss = true, hunter = true, build = function()
+	comisario = { id = "comisario", configKey = "Comisario", name = Text.mark("Commissioner Big Brain"), boss = true, hunter = true, build = function()
 		return CopModels.build("comisario")
 	end },
 }

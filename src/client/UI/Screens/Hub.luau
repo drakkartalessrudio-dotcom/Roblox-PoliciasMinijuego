@@ -38,18 +38,18 @@ local function text(instance: Instance, attribute: string): string
 	return if type(value) == "string" then value else ""
 end
 
-local function achievementsOf(target: Player): { string }
+local function achievementsOf(Kit: any, target: Player): { string }
 	local names = {}
 	for _, def in Catalog.achievements do
 		if number(target, `Ach_{def.id}`) >= def.goal then
-			table.insert(names, def.name)
+			table.insert(names, Kit.t(def.name))
 		end
 	end
 	return names
 end
 
 -- Fundido a negro del viaje: el servidor avisa "out" antes de teletransportar y "in" al llegar.
-local function mountFade()
+local function mountFade(Kit: any)
 	local localPlayer = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Kit_travel"
@@ -73,12 +73,13 @@ local function mountFade()
 	caption.FontFace = Style.font("heading")
 	caption.TextColor3 = Style.color("text")
 	caption.TextSize = 36
+	caption.AutoLocalize = false
 	caption.TextTransparency = 1
 	caption.Parent = cover
 
 	local function fade(toTransparency: number, seconds: number, label: string?)
 		if label then
-			caption.Text = label
+			caption.Text = Kit.t(label)
 		end
 		cover.Visible = true
 		if GuiService.ReducedMotionEnabled then
@@ -112,10 +113,10 @@ end
 
 function Hub.mount(Kit: any)
 	local player = Players.LocalPlayer
-	mountFade()
+	mountFade(Kit)
 
-	local modal = Kit.modal("La Guarida")
-	local tabs = Kit.tabs(modal.content, { "Viajar", "Logros", "Jugadores" })
+	local modal = Kit.modal(Kit.t("The Hideout"))
+	local tabs = Kit.tabs(modal.content, { "Travel", "Achievements", "Players" })
 	local updates: { () -> () } = {}
 
 	local function row(parent: Instance): Frame
@@ -123,12 +124,12 @@ function Hub.mount(Kit: any)
 	end
 
 	-- Viajar ------------------------------------------------------------------
-	local travel = tabs.pages["Viajar"]
+	local travel = tabs.pages["Travel"]
 	local plotPanel = Kit.panel(travel)
 	local plotLabel = Kit.label({ text = "", kind = "body", parent = plotPanel, size = UDim2.fromOffset(ROW_WIDTH, 44) })
 	local plotButtons = row(plotPanel)
 	local goPlot = Kit.button({
-		text = "Ir a mi parcela",
+		text = Kit.t("Go to my plot"),
 		variant = "secondary",
 		parent = plotButtons,
 		onActivated = function()
@@ -137,7 +138,7 @@ function Hub.mount(Kit: any)
 		end,
 	})
 	local dropPlot = Kit.button({
-		text = "Soltar parcela",
+		text = Kit.t("Release plot"),
 		variant = "danger",
 		parent = plotButtons,
 		onActivated = function()
@@ -147,19 +148,19 @@ function Hub.mount(Kit: any)
 	table.insert(updates, function()
 		local hasPlot = text(player, "PlotId") ~= ""
 		plotLabel.Text = if hasPlot
-			then "Tu parcela está en el lobby: tus visitas ven tu nivel, Ascensiones y logros."
-			else "Reclama una parcela libre en el lobby (pedestal, tecla E) para mostrar tu progreso."
+			then Kit.t("Your plot is in the lobby: visitors see your level, Ascensions and achievements.")
+			else Kit.t("Claim a free plot in the lobby (pedestal, press E) to show off your progress.")
 		goPlot.Visible = hasPlot and text(player, "District") == Destinations.HOME
 		dropPlot.Visible = hasPlot
 	end)
 
 	for _, destination in Destinations.list do
 		local line = Kit.panel(travel, Enum.FillDirection.Horizontal)
-		local name = Kit.label({ text = destination.name, kind = "label", parent = line, size = UDim2.fromOffset(230, 36) })
+		local name = Kit.label({ text = Kit.t(destination.name), kind = "label", parent = line, size = UDim2.fromOffset(230, 36) })
 		name.TextColor3 = destination.color
 		local requirement = Kit.label({ text = "", kind = "number", color = "textMuted", parent = line, size = UDim2.fromOffset(120, 36) })
 		local go = Kit.button({
-			text = "Viajar",
+			text = Kit.t("Travel"),
 			variant = "primary",
 			parent = line,
 			onActivated = function()
@@ -171,34 +172,34 @@ function Hub.mount(Kit: any)
 			local level = number(player, "Level")
 			local here = text(player, "District") == destination.levelId
 			local locked = level < destination.minLevel
-			requirement.Text = if here then "Estás aquí" elseif locked then `Nivel {destination.minLevel}` else "Disponible"
+			requirement.Text = if here then Kit.t("You're here") elseif locked then Kit.t("Level {level}", { level = destination.minLevel }) else Kit.t("Available")
 			requirement.TextColor3 = Style.color(if locked then "danger" else "textMuted")
 			go.Visible = not here and not locked
 		end)
 	end
-	Kit.label({ text = "Solo se viaja desde una Guarida o un portal, sin estrellas.", kind = "body", color = "textMuted", parent = travel, size = UDim2.fromOffset(ROW_WIDTH, 40) })
+	Kit.label({ text = Kit.t("You can only travel from a Hideout or a portal, with no stars."), kind = "body", color = "textMuted", parent = travel, size = UDim2.fromOffset(ROW_WIDTH, 40) })
 
 	-- Logros -------------------------------------------------------------------
-	local achievements = tabs.pages["Logros"]
+	local achievements = tabs.pages["Achievements"]
 	local summary = Kit.label({ text = "", kind = "heading", color = "reward", parent = achievements, size = UDim2.fromOffset(ROW_WIDTH, 36) })
 	table.insert(updates, function()
-		summary.Text = `Logros {number(player, "AchCount")}/{#Catalog.achievements}`
+		summary.Text = Kit.t("Achievements {count}/{total}", { count = number(player, "AchCount"), total = #Catalog.achievements })
 	end)
 	for _, def in Catalog.achievements do
 		local card = Kit.panel(achievements)
-		local title = Kit.label({ text = def.name, kind = "label", parent = card, size = UDim2.fromOffset(ROW_WIDTH - 20, 26) })
+		local title = Kit.label({ text = Kit.t(def.name), kind = "label", parent = card, size = UDim2.fromOffset(ROW_WIDTH - 20, 26) })
 		local detail = Kit.label({ text = "", kind = "body", color = "textMuted", parent = card, size = UDim2.fromOffset(ROW_WIDTH - 20, 24) })
 		table.insert(updates, function()
 			local value = number(player, `Ach_{def.id}`)
 			local done = value >= def.goal
-			title.Text = if done then `✓ {def.name}` else def.name
+			title.Text = if done then Kit.t("✓ {name}", { name = Kit.t(def.name) }) else Kit.t(def.name)
 			title.TextColor3 = Style.color(if done then "reward" else "text")
-			detail.Text = if done then def.description else `{def.description} · {math.floor(value)}/{def.goal}`
+			detail.Text = if done then Kit.t(def.description) else Kit.t("{description} · {value}/{goal}", { description = Kit.t(def.description), value = math.floor(value), goal = def.goal })
 		end)
 	end
 
 	-- Jugadores ---------------------------------------------------------------
-	local people = tabs.pages["Jugadores"]
+	local people = tabs.pages["Players"]
 	local profile = Kit.panel(people)
 	local profileTitle = Kit.label({ text = "", kind = "heading", parent = profile, size = UDim2.fromOffset(ROW_WIDTH, 34) })
 	local profileBody = Kit.label({ text = "", kind = "body", parent = profile, size = UDim2.fromOffset(ROW_WIDTH, 90) })
@@ -208,8 +209,13 @@ function Hub.mount(Kit: any)
 
 	local function summaryOf(target: Player): string
 		local band = text(target, "BandName")
-		return `Nivel {number(target, "Level")} · Ascensiones {number(target, "AscensionCount")} · Logros {number(target, "AchCount")}/{#Catalog.achievements}`
-			.. (if band ~= "" then ` · Banda {band}` else "")
+		local line = Kit.t("Level {level} · Ascensions {ascensions} · Achievements {count}/{total}", {
+			level = number(target, "Level"),
+			ascensions = number(target, "AscensionCount"),
+			count = number(target, "AchCount"),
+			total = #Catalog.achievements,
+		})
+		return if band ~= "" then Kit.t("{summary} · Band {band}", { summary = line, band = band }) else line
 	end
 
 	local function renderPeople()
@@ -224,9 +230,9 @@ function Hub.mount(Kit: any)
 		profile.Visible = selected ~= nil
 		if selected then
 			profileTitle.Text = selected.DisplayName
-			profileBody.Text = `{summaryOf(selected)}\nTú: {summaryOf(player)}`
-			local names = achievementsOf(selected)
-			profileAchievements.Text = if #names > 0 then "Logros: " .. table.concat(names, ", ") else "Todavía no tiene logros"
+			profileBody.Text = Kit.t("{summary}\nYou: {mine}", { summary = summaryOf(selected), mine = summaryOf(player) })
+			local names = achievementsOf(Kit, selected)
+			profileAchievements.Text = if #names > 0 then Kit.t("Achievements: {list}", { list = table.concat(names, ", ") }) else Kit.t("No achievements yet")
 		end
 		local everyone = Players:GetPlayers()
 		table.sort(everyone, function(a, b)
@@ -239,11 +245,11 @@ function Hub.mount(Kit: any)
 		local myBand = text(player, "BandId")
 		for _, other in everyone do
 			local line = Kit.panel(list)
-			Kit.label({ text = if other == player then `{other.DisplayName} (tú)` else other.DisplayName, kind = "label", parent = line, size = UDim2.fromOffset(ROW_WIDTH - 20, 26) })
+			Kit.label({ text = if other == player then Kit.t("{name} (you)", { name = other.DisplayName }) else other.DisplayName, kind = "label", parent = line, size = UDim2.fromOffset(ROW_WIDTH - 20, 26) })
 			Kit.label({ text = summaryOf(other), kind = "body", color = "textMuted", parent = line, size = UDim2.fromOffset(ROW_WIDTH - 20, 24) })
 			local actions = row(line)
 			Kit.button({
-				text = "Ver perfil",
+				text = Kit.t("View profile"),
 				variant = "secondary",
 				parent = actions,
 				onActivated = function()
@@ -253,7 +259,7 @@ function Hub.mount(Kit: any)
 			})
 			if other ~= player and myBand ~= "" and text(other, "BandId") ~= myBand then
 				Kit.button({
-					text = "Invitar a la banda",
+					text = Kit.t("Invite to the band"),
 					variant = "primary",
 					parent = actions,
 					onActivated = function()
@@ -304,19 +310,23 @@ function Hub.mount(Kit: any)
 		player:GetAttributeChangedSignal(`Ach_{def.id}`):Connect(refresh)
 	end
 	refresh()
+	Kit.bindLocale(function()
+		refresh()
+		renderPeople()
+	end)
 
 	Net.on("hub_inspect", function(data)
 		if type(data) ~= "table" or type(data.userId) ~= "number" then
 			return
 		end
 		selected = Players:GetPlayerByUserId(data.userId)
-		tabs:select("Jugadores")
+		tabs:select("Players")
 		renderPeople()
 		modal:open()
 	end)
 
 	Kit.button({
-		text = "La Guarida",
+		text = Kit.t("The Hideout"),
 		variant = "secondary",
 		binding = { keyboard = Enum.KeyCode.H, gamepad = Enum.KeyCode.ButtonL2 },
 		parent = Kit.slot("left"),

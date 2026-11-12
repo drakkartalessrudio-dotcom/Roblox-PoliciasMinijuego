@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Style = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Style"))
 local Input = require(script.Parent:WaitForChild("Input"))
 local Layout = require(script.Parent:WaitForChild("Layout"))
+local Localize = require(script.Parent:WaitForChild("Localize"))
 
 local Components = {}
 
@@ -79,6 +80,9 @@ end
 local function limitText(object: GuiObject, kind: TextKind)
 	-- TextLabel y TextButton comparten estas propiedades; el cast evita la unión de tipos.
 	local text = object :: any
+	-- El texto ya llega traducido por Kit.t: la localización automática de Roblox no debe
+	-- volver a capturarlo (llenaría la tabla de la nube con textos de otros idiomas).
+	text.AutoLocalize = false
 	text.TextScaled = true
 	text.TextWrapped = true
 	text.FontFace = Style.font(kind)
@@ -325,7 +329,8 @@ export type Tabs = {
 	selected: (self: Tabs) -> string,
 }
 
--- Pestañas: una fila de botones y una página por nombre; se ve una página a la vez.
+-- Pestañas: una fila de botones y una página por nombre (en inglés: es el id y la clave de su
+-- traducción); se ve una página a la vez.
 -- Cada página es un Frame vacío donde la pantalla agrega su contenido.
 function Components.tabs(parent: Instance, names: { string }, onSelect: ((string) -> ())?): Tabs
 	assert(#names > 0, "[Kit] tabs necesita al menos un nombre")
@@ -371,8 +376,9 @@ function Components.tabs(parent: Instance, names: { string }, onSelect: ((string
 	end
 
 	for index, name in names do
+		-- El nombre en inglés es el id de la pestaña (tabs.pages[nombre]); lo que se ve está traducido.
 		buttons[name] = Components.button({
-			text = name,
+			text = Localize.t(name),
 			variant = "secondary",
 			layoutOrder = index,
 			parent = bar,

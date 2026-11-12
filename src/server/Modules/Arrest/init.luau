@@ -23,6 +23,7 @@ local Workspace = game:GetService("Workspace")
 
 local Signal = require(ReplicatedStorage.Shared.Signal)
 local Style = require(ReplicatedStorage.Shared.Style)
+local Text = require(ReplicatedStorage.Shared.Text)
 local Tuning = require(ReplicatedStorage.Shared.Tuning)
 
 export type Options = {
@@ -126,8 +127,8 @@ function Arrest.begin(player: Player, position: Vector3, window: number): boolea
 	player:SetAttribute("Arrested", true)
 	player:SetAttribute("ArrestEndsAt", Workspace:GetServerTimeNow() + window)
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Rescatar"
-	prompt.ObjectText = `a {player.DisplayName}`
+	prompt.ActionText = Text.mark("Rescue")
+	prompt.ObjectText = player.DisplayName
 	prompt.HoldDuration = 0.5
 	prompt.MaxActivationDistance = Tuning.get("Arrest.RescueRange")
 	prompt.RequiresLineOfSight = false

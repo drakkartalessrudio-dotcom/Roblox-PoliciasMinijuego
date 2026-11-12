@@ -23,8 +23,8 @@ local CONFIRM_SECONDS = 4
 
 function Career.mount(Kit: any)
 	local player = Players.LocalPlayer
-	local modal = Kit.modal("Carrera")
-	local tabs = Kit.tabs(modal.content, { "Misiones", "Ascensión" })
+	local modal = Kit.modal(Kit.t("Career"))
+	local tabs = Kit.tabs(modal.content, { "Missions", "Ascension" })
 
 	local function number(attribute: string): number
 		local value = player:GetAttribute(attribute)
@@ -34,27 +34,27 @@ function Career.mount(Kit: any)
 	local updates: { () -> () } = {}
 
 	-- Misiones.
-	local missions = tabs.pages["Misiones"]
+	local missions = tabs.pages["Missions"]
 	local streakLabel = Kit.label({ text = "", kind = "label", color = "reward", parent = missions, size = UDim2.fromOffset(520, 26) })
 	Kit.button({
-		text = "Cobrar alijo",
+		text = Kit.t("Collect stash"),
 		variant = "secondary",
 		parent = missions,
 		onActivated = function()
 			Net.send("claim_stash")
 		end,
 	})
-	Kit.label({ text = "El alijo se acumula mientras no estás (con tope) y se cobra en una Guarida", kind = "body", color = "textMuted", parent = missions, size = UDim2.fromOffset(520, 40) })
+	Kit.label({ text = Kit.t("The stash builds up while you're away (capped) and is collected at a Hideout"), kind = "body", color = "textMuted", parent = missions, size = UDim2.fromOffset(520, 40) })
 
 	local function questRow(titleText: () -> string, progress: () -> (number, number, boolean), claim: () -> ())
 		local row = Kit.panel(missions)
 		local title = Kit.label({ text = "", kind = "label", parent = row, size = UDim2.fromOffset(500, 26) })
 		local detail = Kit.label({ text = "", kind = "number", color = "textMuted", parent = row, size = UDim2.fromOffset(500, 24) })
-		local button = Kit.button({ text = "Cobrar", variant = "primary", parent = row, onActivated = claim })
+		local button = Kit.button({ text = Kit.t("Collect"), variant = "primary", parent = row, onActivated = claim })
 		table.insert(updates, function()
 			local have, goal, claimed = progress()
 			title.Text = titleText()
-			detail.Text = if claimed then "Cobrada" else `{math.min(have, goal)}/{goal}`
+			detail.Text = if claimed then Kit.t("Collected") else `{math.min(have, goal)}/{goal}`
 			button.Visible = not claimed and goal > 0 and have >= goal
 			row.Visible = title.Text ~= ""
 		end)
@@ -64,7 +64,7 @@ function Career.mount(Kit: any)
 		questRow(function()
 			local id = player:GetAttribute(`Quest{index}Id`)
 			local quest = if type(id) == "string" then Catalog.dailyById[id] else nil
-			return if quest then quest.text else ""
+			return if quest then Kit.t(quest.text) else ""
 		end, function()
 			return number(`Quest{index}Progress`), number(`Quest{index}Goal`), player:GetAttribute(`Quest{index}Claimed`) == true
 		end, function()
@@ -75,7 +75,7 @@ function Career.mount(Kit: any)
 		end)
 	end
 	questRow(function()
-		return `Se Busca: {Catalog.weeklyQuest.text}`
+		return Kit.t(Catalog.weeklyQuest.text)
 	end, function()
 		return number("WeeklyProgress"), number("WeeklyGoal"), player:GetAttribute("WeeklyClaimed") == true
 	end, function()
@@ -85,16 +85,16 @@ function Career.mount(Kit: any)
 	table.insert(updates, function()
 		local streak = number("QuestStreak")
 		local bonus = math.min(Tuning.get("Daily.StreakMaxBonus"), streak * Tuning.get("Daily.StreakStep"))
-		streakLabel.Text = `Racha: {streak} {if streak == 1 then "día" else "días"} (+{math.floor(bonus * 100)} % de recompensa). Faltar un día no la pierde.`
+		streakLabel.Text = Kit.tn("Streak: {count} day (+{bonus}% reward). Missing a day doesn't lose it.", "Streak: {count} days (+{bonus}% reward). Missing a day doesn't lose it.", streak, { bonus = math.floor(bonus * 100) })
 	end)
 
 	-- Ascensión.
-	local ascension = tabs.pages["Ascensión"]
+	local ascension = tabs.pages["Ascension"]
 	local summary = Kit.label({ text = "", kind = "body", parent = ascension, size = UDim2.fromOffset(520, 96) })
 	local armedAt = 0
 	local ascendButton
 	ascendButton = Kit.button({
-		text = "Ascender",
+		text = Kit.t("Ascend"),
 		variant = "danger",
 		parent = ascension,
 		onActivated = function()
@@ -103,10 +103,10 @@ function Career.mount(Kit: any)
 				Net.send("ascend")
 			else
 				armedAt = os.clock()
-				ascendButton.Text = "¿Seguro? Reinicia nivel, Dinero y mejoras"
+				ascendButton.Text = Kit.t("Sure? Resets level, Cash and upgrades")
 				task.delay(CONFIRM_SECONDS, function()
 					if os.clock() - armedAt >= CONFIRM_SECONDS then
-						ascendButton.Text = "Ascender"
+						ascendButton.Text = Kit.t("Ascend")
 					end
 				end)
 			end
@@ -118,22 +118,22 @@ function Career.mount(Kit: any)
 		local count = number("AscensionCount")
 		local bonus = math.floor(number("AscensionBonus") * 100 + 0.5)
 		if count >= Tuning.get("Ascension.Max") then
-			summary.Text = `Ascensiones: {count}/{Tuning.get("Ascension.Max")} · Bono +{bonus} % de XP y Dinero. ¡Llegaste al máximo!`
+			summary.Text = Kit.t("Ascensions: {count}/{max} · Bonus +{bonus}% XP and Cash. You reached the max!", { count = count, max = Tuning.get("Ascension.Max"), bonus = bonus })
 			ascendButton.Visible = false
 		else
 			ascendButton.Visible = true
-			summary.Text = `Ascensiones: {count}/{Tuning.get("Ascension.Max")} · Bono actual +{bonus} %\nNivel {level}/{maxLevel} · Cuota {Format.money(number("AscensionFee"))}\nSe hace en una Guarida, sin estrellas. Ganas Cerebros y un bono permanente.`
+			summary.Text = Kit.t("Ascensions: {count}/{max} · Current bonus +{bonus}%\nLevel {level}/{maxLevel} · Fee {fee}\nDone at a Hideout, with no stars. You earn Brains and a permanent bonus.", { count = count, max = Tuning.get("Ascension.Max"), bonus = bonus, level = level, maxLevel = maxLevel, fee = Format.money(number("AscensionFee")) })
 		end
 	end)
 
-	Kit.label({ text = "Perks (se pagan con Cerebros y no se reinician)", kind = "label", parent = ascension, size = UDim2.fromOffset(520, 26) })
+	Kit.label({ text = Kit.t("Perks (paid with Brains, never reset)"), kind = "label", parent = ascension, size = UDim2.fromOffset(520, 26) })
 	local costs = Tuning.get("Perks.CostByLevel")
 	for _, perk in Catalog.perks do
 		local row = Kit.panel(ascension)
 		local title = Kit.label({ text = "", kind = "label", parent = row, size = UDim2.fromOffset(500, 26) })
-		Kit.label({ text = perk.description, kind = "body", color = "textMuted", parent = row, size = UDim2.fromOffset(500, 28) })
+		Kit.label({ text = Kit.t(perk.description), kind = "body", color = "textMuted", parent = row, size = UDim2.fromOffset(500, 28) })
 		local button = Kit.button({
-			text = "Comprar",
+			text = Kit.t("Buy"),
 			variant = "primary",
 			parent = row,
 			onActivated = function()
@@ -142,9 +142,9 @@ function Career.mount(Kit: any)
 		})
 		table.insert(updates, function()
 			local level = number(`Perk_{perk.id}`)
-			title.Text = `{perk.name} · nivel {level}/{#costs}`
+			title.Text = Kit.t("{name} · level {level}/{max}", { name = Kit.t(perk.name), level = level, max = #costs })
 			button.Visible = level < #costs
-			button.Text = `Comprar ({costs[level + 1] or 0} 🧠)`
+			button.Text = Kit.t("Buy ({cost} 🧠)", { cost = costs[level + 1] or 0 })
 			button.BackgroundTransparency = if number("Cerebros") >= (costs[level + 1] or math.huge) then 0 else 0.55
 		end)
 	end
@@ -163,9 +163,10 @@ function Career.mount(Kit: any)
 		end
 	end)
 	refresh()
+	Kit.bindLocale(refresh)
 
 	Kit.button({
-		text = "Carrera",
+		text = Kit.t("Career"),
 		variant = "secondary",
 		binding = { keyboard = Enum.KeyCode.J, gamepad = Enum.KeyCode.ButtonL1 },
 		parent = Kit.slot("left"),

@@ -23,6 +23,7 @@ local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Destinations = require(ReplicatedStorage.Shared.Destinations)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Style = require(ReplicatedStorage.Shared.Style)
+local Text = require(ReplicatedStorage.Shared.Text)
 local Tuning = require(ReplicatedStorage.Shared.Tuning)
 local Telemetry = require(ServerScriptService.Server.Telemetry)
 local LevelLoader = require(ServerScriptService.Server.LevelLoader)
@@ -121,15 +122,18 @@ local function setupPortal(zone: BasePart)
 	local home = destination.id == Destinations.HOME
 	local gui = billboard(zone, Vector3.new(0, if home then 5 else 14, 0), UDim2.fromOffset(240, 70), 140)
 	local title = label(gui, UDim2.fromScale(1, 0.6), UDim2.fromScale(0, 0), "heading", "text")
-	title.Text = if home then "Volver a La Guarida" else destination.name
+	title.Text = if home then Text.mark("Back to The Hideout") else destination.name
 	title.TextColor3 = destination.color
 	title.TextStrokeTransparency = 0.4
 	local subtitle = label(gui, UDim2.fromScale(1, 0.4), UDim2.fromScale(0, 0.6), "label", "mist")
-	subtitle.Text = if home then "Zona segura" elseif destination.minLevel > 1 then `Nivel {destination.minLevel}` else "Para empezar"
+	subtitle.Text = if home
+		then Text.mark("Safe zone")
+		elseif destination.minLevel > 1 then Text.mark("Level {level}", { level = destination.minLevel })
+		else Text.mark("Beginner")
 	subtitle.TextStrokeTransparency = 0.5
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Viajar"
+	prompt.ActionText = Text.mark("Travel")
 	prompt.ObjectText = destination.name
 	prompt.HoldDuration = 0.4
 	prompt.MaxActivationDistance = 14
@@ -158,9 +162,11 @@ local function describe(owner: Player): (string, string)
 	local level = Progress.level(owner)
 	local ascensions = Ascension.count(owner)
 	local bandName = owner:GetAttribute("BandName")
-	local detail = `Nivel {level}  ·  Ascensiones {ascensions}\nLogros {Achievements.count(owner)}/{#Catalog.achievements}`
+	local detail = Text.mark("Level {level} · Ascensions {ascensions}", { level = level, ascensions = ascensions })
+		.. "\n"
+		.. Text.mark("Achievements {count}/{total}", { count = Achievements.count(owner), total = #Catalog.achievements })
 	if type(bandName) == "string" and bandName ~= "" then
-		detail ..= `\nBanda {bandName}`
+		detail ..= "\n" .. Text.mark("Band {name}", { name = bandName })
 	end
 	return owner.DisplayName, detail
 end
@@ -199,13 +205,13 @@ local function updateView(view: PlotView)
 		local name, detail = describe(owner)
 		view.title.Text = name
 		view.detail.Text = detail
-		view.prompt.ActionText = "Ver perfil"
+		view.prompt.ActionText = Text.mark("View profile")
 		view.prompt.ObjectText = name
 	else
-		view.title.Text = "PARCELA LIBRE"
-		view.detail.Text = "Reclámala en el pedestal\ny muestra tu progreso"
-		view.prompt.ActionText = "Reclamar parcela"
-		view.prompt.ObjectText = `Parcela {view.number}`
+		view.title.Text = Text.mark("FREE PLOT")
+		view.detail.Text = Text.mark("Claim it on the pedestal\nand show your progress")
+		view.prompt.ActionText = Text.mark("Claim plot")
+		view.prompt.ObjectText = Text.mark("Plot {number}", { number = view.number })
 	end
 	updateTower(view, owner)
 end
@@ -280,10 +286,10 @@ function Hub.start(built: LevelLoader.Built)
 	if monument then
 		local gui = billboard(monument, Vector3.new(0, 10, 0), UDim2.fromOffset(320, 90), 400)
 		local title = label(gui, UDim2.fromScale(1, 0.6), UDim2.fromScale(0, 0), "heading", "cyan")
-		title.Text = "LA GUARIDA"
+		title.Text = Text.mark("THE HIDEOUT")
 		title.TextStrokeTransparency = 0.3
 		local subtitle = label(gui, UDim2.fromScale(1, 0.4), UDim2.fromScale(0, 0.6), "label", "snow")
-		subtitle.Text = "Zona segura · reclama tu parcela"
+		subtitle.Text = Text.mark("Safe zone · claim your plot")
 		subtitle.TextStrokeTransparency = 0.4
 	end
 

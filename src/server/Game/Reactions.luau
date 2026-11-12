@@ -24,6 +24,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Destinations = require(ReplicatedStorage.Shared.Destinations)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Text = require(ReplicatedStorage.Shared.Text)
 local Tuning = require(ReplicatedStorage.Shared.Tuning)
 local Telemetry = require(ServerScriptService.Server.Telemetry)
 local PlayerData = require(ServerScriptService.Server.Data.PlayerData)
@@ -124,10 +125,10 @@ local function unlocksAt(level: number): { string }
 		end
 	end
 	if level == Tuning.get("Afk.UnlockLevel") then
-		table.insert(list, "Sala de Entrenamiento")
+		table.insert(list, Text.mark("Training Room")) -- la UI lo traduce con Kit.t
 	end
 	if level == Tuning.get("Ascension.MinLevel") then
-		table.insert(list, "Ascensión")
+		table.insert(list, Text.mark("Ascension")) -- la UI lo traduce con Kit.t
 	end
 	return list
 end

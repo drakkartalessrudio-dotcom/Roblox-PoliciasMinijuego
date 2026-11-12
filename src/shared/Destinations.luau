@@ -17,6 +17,10 @@
 	La lista está en el orden en que los muestran el mapa y el tablero del lobby.
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Text = require(ReplicatedStorage.Shared.Text)
+
 export type Destination = {
 	id: string,
 	name: string,
@@ -35,13 +39,13 @@ Destinations.HOME = "lobby" -- La Guarida: donde aparecen todos al entrar y a do
 Destinations.START = "barrio-papa" -- primer distrito, el del tutorial
 
 Destinations.list = {
-	{ id = "lobby", name = "La Guarida", kind = "hub", levelId = "lobby", minLevel = 1, lighting = "default", color = Color3.fromHex("#19D3F3") },
-	{ id = "barrio-papa", name = "Barrio Papa", kind = "district", levelId = "barrio-papa", minLevel = 1, lighting = "default", color = Color3.fromHex("#FFD60A") },
-	{ id = "colegio", name = "Colegio Brainrot", kind = "district", levelId = "colegio", minLevel = 6, lighting = "default", color = Color3.fromHex("#4ADE80") },
-	{ id = "playa-podrida", name = "Playa Podrida", kind = "district", levelId = "playa-podrida", minLevel = 14, lighting = "playa", color = Color3.fromHex("#7CC8FF") },
-	{ id = "centro-neon", name = "Centro Neón", kind = "district", levelId = "centro-neon", minLevel = 20, lighting = "neon", color = Color3.fromHex("#B97CFF") },
-	{ id = "distrito-queso", name = "Distrito Queso", kind = "district", levelId = "distrito-queso", minLevel = 26, lighting = "queso", color = Color3.fromHex("#FF9F1C") },
-	{ id = "puerto-podrido", name = "Puerto Podrido", kind = "district", levelId = "puerto-podrido", minLevel = 40, lighting = "puerto", color = Color3.fromHex("#FF6B8A") },
+	{ id = "lobby", name = Text.mark("The Hideout"), kind = "hub", levelId = "lobby", minLevel = 1, lighting = "default", color = Color3.fromHex("#19D3F3") },
+	{ id = "barrio-papa", name = Text.mark("Potato Hood"), kind = "district", levelId = "barrio-papa", minLevel = 1, lighting = "default", color = Color3.fromHex("#FFD60A") },
+	{ id = "colegio", name = Text.mark("Brainrot School"), kind = "district", levelId = "colegio", minLevel = 6, lighting = "default", color = Color3.fromHex("#4ADE80") },
+	{ id = "playa-podrida", name = Text.mark("Rotten Beach"), kind = "district", levelId = "playa-podrida", minLevel = 14, lighting = "playa", color = Color3.fromHex("#7CC8FF") },
+	{ id = "centro-neon", name = Text.mark("Neon Downtown"), kind = "district", levelId = "centro-neon", minLevel = 20, lighting = "neon", color = Color3.fromHex("#B97CFF") },
+	{ id = "distrito-queso", name = Text.mark("Cheese District"), kind = "district", levelId = "distrito-queso", minLevel = 26, lighting = "queso", color = Color3.fromHex("#FF9F1C") },
+	{ id = "puerto-podrido", name = Text.mark("Rotten Harbor"), kind = "district", levelId = "puerto-podrido", minLevel = 40, lighting = "puerto", color = Color3.fromHex("#FF6B8A") },
 } :: { Destination }
 
 Destinations.byId = {} :: { [string]: Destination }

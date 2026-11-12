@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Style = require(ReplicatedStorage.Shared.Style)
+local Text = require(ReplicatedStorage.Shared.Text)
 
 local CopModels = {}
 
@@ -114,7 +115,7 @@ builders.patata = function()
 	part(model, root, "Visera", Enum.PartType.Block, Vector3.new(1.8, 0.2, 1.2), Vector3.new(0, 1.8, -1.5), Color3.fromRGB(40, 60, 140))
 	eyes(model, root, 0.8, -1.4)
 	siren(model, root, Vector3.new(0, 2.7, 0))
-	tag(model, root, 4, "Patrullero Patata")
+	tag(model, root, 4, Text.mark("Officer Potato"))
 	return model
 end
 
@@ -130,7 +131,7 @@ builders.capibara = function()
 		part(model, root, "Rueda", Enum.PartType.Cylinder, Vector3.new(0.6, 1.8, 1.8), Vector3.new(0, -1, z), Color3.fromRGB(30, 30, 40)).CFrame *= CFrame.Angles(0, 0, math.rad(90))
 	end
 	siren(model, root, Vector3.new(0, 1.8, 0.4))
-	tag(model, root, 3.6, "Capibara Motorizada")
+	tag(model, root, 3.6, Text.mark("Motorbike Capybara"))
 	return model
 end
 
@@ -146,7 +147,7 @@ builders.tiburon = function()
 		part(model, root, "Zapatilla", Enum.PartType.Block, Vector3.new(1, 0.9, 1.8), Vector3.new(x, -1.4, -0.4), Color3.fromRGB(255, 255, 255))
 	end
 	siren(model, root, Vector3.new(0, 3.1, 0.4))
-	tag(model, root, 4.6, "Tiburón Zapatilla")
+	tag(model, root, 4.6, Text.mark("Sneaker Shark"))
 	return model
 end
 
@@ -160,7 +161,7 @@ builders.cafetera = function()
 	part(model, root, "Oreja", Enum.PartType.Block, Vector3.new(0.3, 1.2, 0.9), Vector3.new(1.1, 2.4, -0.4), Color3.fromRGB(60, 60, 78))
 	eyes(model, root, 1.2, -1.8)
 	siren(model, root, Vector3.new(0, 2.6, 0.9))
-	tag(model, root, 4.6, "Cafetera K-9")
+	tag(model, root, 4.6, Text.mark("K-9 Coffee Maker"))
 	return model
 end
 
@@ -180,7 +181,7 @@ builders.helicoptero = function()
 	spot.Brightness = 4
 	spot.Color = Color3.fromRGB(255, 250, 210)
 	spot.Parent = foco
-	tag(model, root, 5, "Helicóptero Banana")
+	tag(model, root, 5, Text.mark("Banana Copter"))
 	return model
 end
 
@@ -193,7 +194,7 @@ builders.comisario = function()
 	part(model, root, "Gorra", Enum.PartType.Cylinder, Vector3.new(1.2, 6.5, 6.5), Vector3.new(0, 5.2, 0), Color3.fromRGB(30, 40, 90)).CFrame *= CFrame.Angles(0, 0, math.rad(90))
 	eyes(model, root, 1.4, -3.6)
 	siren(model, root, Vector3.new(0, 6.2, 0))
-	tag(model, root, 8.4, "Comisario Cerebrote")
+	tag(model, root, 8.4, Text.mark("Commissioner Big Brain"))
 	return model
 end
 

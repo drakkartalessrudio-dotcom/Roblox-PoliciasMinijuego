@@ -20,9 +20,9 @@ local Band = {}
 
 function Band.mount(Kit: any)
 	local player = Players.LocalPlayer
-	local modal = Kit.modal("Banda")
+	local modal = Kit.modal(Kit.t("Band"))
 	local body = Kit.panel(modal.content)
-	local invite = Kit.modal("Invitación a una banda")
+	local invite = Kit.modal(Kit.t("Band invitation"))
 	local inviteText = Kit.label({ text = "", kind = "body", parent = invite.content, size = UDim2.fromOffset(360, 56) })
 
 	local openBands: { { id: string, name: string, size: number, leader: string } }? = nil
@@ -49,9 +49,9 @@ function Band.mount(Kit: any)
 		clear()
 		local bandId = player:GetAttribute("BandId")
 		if type(bandId) ~= "string" or bandId == "" then
-			Kit.label({ text = "Juega en banda: más Botín y XP, travesuras que solo se hacen entre varios y rescates entre compañeros.", kind = "body", parent = body, size = UDim2.fromOffset(460, 60) })
+			Kit.label({ text = Kit.t("Play in a band: more Loot and XP, pranks that need several players and rescues between bandmates."), kind = "body", parent = body, size = UDim2.fromOffset(460, 60) })
 			Kit.button({
-				text = "Crear banda",
+				text = Kit.t("Create band"),
 				variant = "primary",
 				parent = body,
 				onActivated = function()
@@ -59,7 +59,7 @@ function Band.mount(Kit: any)
 				end,
 			})
 			Kit.button({
-				text = "Ver bandas abiertas",
+				text = Kit.t("View open bands"),
 				variant = "secondary",
 				parent = body,
 				onActivated = function()
@@ -68,11 +68,11 @@ function Band.mount(Kit: any)
 			})
 			if openBands then
 				if #openBands == 0 then
-					Kit.status(body, "empty", "No hay bandas abiertas ahora")
+					Kit.status(body, "empty", Kit.t("No open bands right now"))
 				end
 				for _, band in openBands do
 					Kit.button({
-						text = `Unirme a {band.name} ({band.size}/{Tuning.get("Band.MaxMembers")}) · jefe {band.leader}`,
+						text = Kit.t("Join {name} ({size}/{max}) · leader {leader}", { name = band.name, size = band.size, max = Tuning.get("Band.MaxMembers"), leader = band.leader }),
 						variant = "secondary",
 						parent = body,
 						onActivated = function()
@@ -89,7 +89,7 @@ function Band.mount(Kit: any)
 		local isLeader = player:GetAttribute("BandLeader") == true
 		Kit.label({ text = `{player:GetAttribute("BandName")} · {size}/{Tuning.get("Band.MaxMembers")}`, kind = "heading", parent = body, size = UDim2.fromOffset(460, 34) })
 		Kit.label({
-			text = `Bono ahora: +{bonus} % de Botín y XP (cada compañero activo a menos de {Tuning.get("Band.BonusRange")} studs suma +{math.floor(Tuning.get("Band.BonusPerMember") * 100)} %)`,
+			text = Kit.t("Bonus now: +{bonus}% Loot and XP (each active bandmate within {range} studs adds +{each}%)", { bonus = bonus, range = Tuning.get("Band.BonusRange"), each = math.floor(Tuning.get("Band.BonusPerMember") * 100) }),
 			kind = "body",
 			color = "reward",
 			parent = body,
@@ -101,10 +101,10 @@ function Band.mount(Kit: any)
 			local member = Players:GetPlayerByUserId(tonumber(idText) or 0)
 			if member then
 				local row = Kit.panel(body, Enum.FillDirection.Horizontal)
-				Kit.label({ text = member.DisplayName .. (if member == player then " (tú)" else ""), kind = "label", parent = row, size = UDim2.fromOffset(250, 32) })
+				Kit.label({ text = if member == player then Kit.t("{name} (you)", { name = member.DisplayName }) else member.DisplayName, kind = "label", parent = row, size = UDim2.fromOffset(250, 32) })
 				if isLeader and member ~= player then
 					Kit.button({
-						text = "Expulsar",
+						text = Kit.t("Kick"),
 						variant = "danger",
 						parent = row,
 						onActivated = function()
@@ -118,21 +118,21 @@ function Band.mount(Kit: any)
 		if isLeader then
 			local open = player:GetAttribute("BandOpen") == true
 			Kit.button({
-				text = if open then "Cerrar la banda" else "Abrir la banda",
+				text = if open then Kit.t("Close the band") else Kit.t("Open the band"),
 				variant = "secondary",
 				parent = body,
 				onActivated = function()
 					act("open", { value = not open })
 				end,
 			})
-			Kit.label({ text = "Invitar jugadores del servidor", kind = "label", parent = body, size = UDim2.fromOffset(460, 26) })
+			Kit.label({ text = Kit.t("Invite players from the server"), kind = "label", parent = body, size = UDim2.fromOffset(460, 26) })
 			local any = false
 			for _, other in Players:GetPlayers() do
 				local otherBand = other:GetAttribute("BandId")
 				if other ~= player and (otherBand == nil or otherBand == "") then
 					any = true
 					Kit.button({
-						text = `Invitar a {other.DisplayName}`,
+						text = Kit.t("Invite {name}", { name = other.DisplayName }),
 						variant = "secondary",
 						parent = body,
 						onActivated = function()
@@ -142,11 +142,11 @@ function Band.mount(Kit: any)
 				end
 			end
 			if not any then
-				Kit.status(body, "empty", "No hay jugadores sin banda ahora")
+				Kit.status(body, "empty", Kit.t("No players without a band right now"))
 			end
 		end
 		Kit.button({
-			text = "Salir de la banda",
+			text = Kit.t("Leave the band"),
 			variant = "danger",
 			parent = body,
 			onActivated = function()
@@ -160,12 +160,12 @@ function Band.mount(Kit: any)
 		render()
 	end)
 	Net.on("band_invite", function(data)
-		inviteText.Text = `{data.fromName} te invita a su banda`
+		inviteText.Text = Kit.t("{name} invites you to their band", { name = data.fromName })
 		invite:open()
-		Kit.toast(`{data.fromName} te invita a su banda`, 5)
+		Kit.toast(Kit.t("{name} invites you to their band", { name = data.fromName }), 5)
 	end)
 	Kit.button({
-		text = "Aceptar",
+		text = Kit.t("Accept"),
 		variant = "primary",
 		parent = invite.content,
 		onActivated = function()
@@ -174,7 +174,7 @@ function Band.mount(Kit: any)
 		end,
 	})
 	Kit.button({
-		text = "Rechazar",
+		text = Kit.t("Decline"),
 		variant = "secondary",
 		parent = invite.content,
 		onActivated = function()
@@ -186,6 +186,7 @@ function Band.mount(Kit: any)
 	for _, attribute in { "BandId", "BandName", "BandSize", "BandLeader", "BandOpen", "BandMembers" } do
 		player:GetAttributeChangedSignal(attribute):Connect(render)
 	end
+	Kit.bindLocale(render)
 	Players.PlayerAdded:Connect(render)
 	Players.PlayerRemoving:Connect(function()
 		task.defer(render)
@@ -193,7 +194,7 @@ function Band.mount(Kit: any)
 	render()
 
 	Kit.button({
-		text = "Banda",
+		text = Kit.t("Band"),
 		variant = "secondary",
 		binding = { keyboard = Enum.KeyCode.G, gamepad = Enum.KeyCode.ButtonR1 },
 		parent = Kit.slot("left"),
