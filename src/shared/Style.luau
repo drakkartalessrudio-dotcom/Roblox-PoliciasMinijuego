@@ -9,7 +9,8 @@
 	  Style.font("heading")       -- Font para TextLabel.FontFace
 	  Style.material("surface")   -- Enum.Material del rol
 	  Style.metric("cornerRadius")-- número de Theme.ui
-	  Style.applyLighting("default") -- solo servidor: aplica un preset de iluminación
+	  Style.applyLighting("default") -- servidor: aplica un preset de iluminación a todos
+	  Style.applyLighting("neon", 1.2) -- cliente: lo cambia solo para ese jugador, con transición
 
 	Un rol que no existe en el tema es un error de programación y falla en el acto.
 	LightingStyle y PrioritizeLightingQuality no se cambian por script: van en
@@ -105,10 +106,16 @@ local function ensureChild(parent: Instance, className: string): Instance
 	return child
 end
 
--- Aplica un preset de Theme.lighting.presets. Solo en el servidor: Lighting replica a
--- todos los clientes. Las propiedades que el preset no define quedan como estaban.
-function Style.applyLighting(presetName: string?)
-	assert(RunService:IsServer(), "[Style] applyLighting solo se usa en el servidor")
+-- Aplica un preset de Theme.lighting.presets. Las propiedades que el preset no define quedan
+-- como estaban. Dos usos:
+--   · servidor, sin `fadeSeconds`: fija el ambiente de todos (Lighting replica a los clientes);
+--   · cliente, con `fadeSeconds`: cambia solo para ese jugador, con transición (el ambiente
+--     de cada distrito, ver client/Scenery). Los cambios locales no se replican.
+-- Además de la luz, un preset puede traer `sky` (estrellas, tamaño de sol y luna, o un skybox
+-- propio con `skybox = { bk, dn, ft, lf, rt, up }`) y `clouds` (cobertura, densidad y color).
+function Style.applyLighting(presetName: string?, fadeSeconds: number?)
+	local isServer = RunService:IsServer()
+	assert(isServer or fadeSeconds ~= nil, "[Style] en el cliente, applyLighting necesita fadeSeconds (los cambios son locales)")
 	local Lighting = game:GetService("Lighting")
 	local presets = Theme.lighting and Theme.lighting.presets or {}
 	local preset = presets[presetName or "default"]
@@ -116,6 +123,20 @@ function Style.applyLighting(presetName: string?)
 		warn(`[Style] No hay preset de iluminación "{presetName or "default"}" en Theme.json`)
 		return
 	end
+
+	-- Primero se junta todo lo que cambia (instancia → propiedad → valor) y al final se
+	-- fija de golpe o se anima, según haya `fadeSeconds`.
+	local plan: { [Instance]: { [string]: any } } = {}
+	local instant: { [Instance]: { [string]: any } } = {} -- lo que no se puede animar
+	local function put(target: { [Instance]: { [string]: any } }, instance: Instance, property: string, value: any)
+		local properties = target[instance]
+		if not properties then
+			properties = {}
+			target[instance] = properties
+		end
+		properties[property] = value
+	end
+
 	local numbers = {
 		clockTime = "ClockTime",
 		brightness = "Brightness",
@@ -126,7 +147,7 @@ function Style.applyLighting(presetName: string?)
 	}
 	for key, property in numbers do
 		if type(preset[key]) == "number" then
-			(Lighting :: any)[property] = preset[key]
+			put(plan, Lighting, property, preset[key])
 		end
 	end
 	local colors = {
@@ -137,53 +158,101 @@ function Style.applyLighting(presetName: string?)
 	}
 	for key, property in colors do
 		if type(preset[key]) == "string" then
-			(Lighting :: any)[property] = Style.color(preset[key])
+			put(plan, Lighting, property, Style.color(preset[key]))
 		end
 	end
 	if type(preset.globalShadows) == "boolean" then
-		Lighting.GlobalShadows = preset.globalShadows
+		put(instant, Lighting, "GlobalShadows", preset.globalShadows)
 	end
 	if type(preset.fog) == "table" then
 		if preset.fog.color then
-			Lighting.FogColor = Style.color(preset.fog.color)
+			put(plan, Lighting, "FogColor", Style.color(preset.fog.color))
 		end
-		Lighting.FogStart = preset.fog.start or Lighting.FogStart
-		Lighting.FogEnd = preset.fog["end"] or Lighting.FogEnd
+		put(plan, Lighting, "FogStart", preset.fog.start or Lighting.FogStart)
+		put(plan, Lighting, "FogEnd", preset.fog["end"] or Lighting.FogEnd)
 	end
 	if type(preset.atmosphere) == "table" then
 		local atmosphere = ensureChild(Lighting, "Atmosphere") :: Atmosphere
 		local values = preset.atmosphere
-		atmosphere.Density = values.density or atmosphere.Density
-		atmosphere.Offset = values.offset or atmosphere.Offset
-		atmosphere.Glare = values.glare or atmosphere.Glare
-		atmosphere.Haze = values.haze or atmosphere.Haze
+		put(plan, atmosphere, "Density", values.density or atmosphere.Density)
+		put(plan, atmosphere, "Offset", values.offset or atmosphere.Offset)
+		put(plan, atmosphere, "Glare", values.glare or atmosphere.Glare)
+		put(plan, atmosphere, "Haze", values.haze or atmosphere.Haze)
 		if values.color then
-			atmosphere.Color = Style.color(values.color)
+			put(plan, atmosphere, "Color", Style.color(values.color))
 		end
 		if values.decay then
-			atmosphere.Decay = Style.color(values.decay)
+			put(plan, atmosphere, "Decay", Style.color(values.decay))
 		end
 	end
 	if type(preset.colorCorrection) == "table" then
 		local effect = ensureChild(Lighting, "ColorCorrectionEffect") :: ColorCorrectionEffect
 		local values = preset.colorCorrection
-		effect.Brightness = values.brightness or effect.Brightness
-		effect.Contrast = values.contrast or effect.Contrast
-		effect.Saturation = values.saturation or effect.Saturation
+		put(plan, effect, "Brightness", values.brightness or effect.Brightness)
+		put(plan, effect, "Contrast", values.contrast or effect.Contrast)
+		put(plan, effect, "Saturation", values.saturation or effect.Saturation)
 		if values.tint then
-			effect.TintColor = Style.color(values.tint)
+			put(plan, effect, "TintColor", Style.color(values.tint))
 		end
 	end
 	if type(preset.bloom) == "table" then
 		local effect = ensureChild(Lighting, "BloomEffect") :: BloomEffect
-		effect.Intensity = preset.bloom.intensity or effect.Intensity
-		effect.Size = preset.bloom.size or effect.Size
-		effect.Threshold = preset.bloom.threshold or effect.Threshold
+		put(plan, effect, "Intensity", preset.bloom.intensity or effect.Intensity)
+		put(plan, effect, "Size", preset.bloom.size or effect.Size)
+		put(plan, effect, "Threshold", preset.bloom.threshold or effect.Threshold)
 	end
 	if type(preset.sunRays) == "table" then
 		local effect = ensureChild(Lighting, "SunRaysEffect") :: SunRaysEffect
-		effect.Intensity = preset.sunRays.intensity or effect.Intensity
-		effect.Spread = preset.sunRays.spread or effect.Spread
+		put(plan, effect, "Intensity", preset.sunRays.intensity or effect.Intensity)
+		put(plan, effect, "Spread", preset.sunRays.spread or effect.Spread)
+	elseif not isServer then
+		-- Al cambiar de ambiente, los rayos de sol del anterior no se quedan en uno nublado o de noche.
+		local effect = Lighting:FindFirstChildOfClass("SunRaysEffect")
+		if effect then
+			put(plan, effect, "Intensity", 0)
+		end
+	end
+	if type(preset.sky) == "table" then
+		local sky = ensureChild(Lighting, "Sky") :: Sky
+		local values = preset.sky
+		put(instant, sky, "StarCount", values.starCount or 3000)
+		put(instant, sky, "SunAngularSize", values.sunSize or 21)
+		put(instant, sky, "MoonAngularSize", values.moonSize or 11)
+		put(instant, sky, "CelestialBodiesShown", values.celestialBodies ~= false)
+		if type(values.skybox) == "table" then
+			-- IDs que sube el usuario (nunca se inventan): cada cara es "rbxassetid://…".
+			local faces = { bk = "SkyboxBk", dn = "SkyboxDn", ft = "SkyboxFt", lf = "SkyboxLf", rt = "SkyboxRt", up = "SkyboxUp" }
+			for key, property in faces do
+				if type(values.skybox[key]) == "string" then
+					put(instant, sky, property, values.skybox[key])
+				end
+			end
+		end
+	end
+	local terrain = game:GetService("Workspace"):FindFirstChildOfClass("Terrain")
+	local clouds = if terrain then terrain:FindFirstChildOfClass("Clouds") else nil
+	if clouds and type(preset.clouds) == "table" then
+		put(plan, clouds, "Cover", math.clamp(tonumber(preset.clouds.cover) or clouds.Cover, 0, 1))
+		put(plan, clouds, "Density", math.clamp(tonumber(preset.clouds.density) or clouds.Density, 0, 1))
+		if preset.clouds.color then
+			put(plan, clouds, "Color", Style.color(preset.clouds.color))
+		end
+	end
+
+	for instance, properties in instant do
+		for property, value in properties do
+			(instance :: any)[property] = value
+		end
+	end
+	local TweenService = game:GetService("TweenService")
+	for instance, properties in plan do
+		if fadeSeconds and fadeSeconds > 0 then
+			TweenService:Create(instance, TweenInfo.new(fadeSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), properties):Play()
+		else
+			for property, value in properties do
+				(instance :: any)[property] = value
+			end
+		end
 	end
 end
 

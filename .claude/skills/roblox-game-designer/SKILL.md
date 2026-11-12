@@ -29,6 +29,8 @@ Diseñar primero ahorra iteraciones caras: un loop confuso o una economía que s
 
 **¿Uno o varios places?** Por defecto, uno (`project.places: 1`). Propón varios places cuando el mundo es grande o tiene muchas zonas, cuando hay un vestíbulo y partidas en servidores propios, o cuando los modos necesitan cantidades de jugadores o reglas muy distintas; para pocos mapas chicos alcanza con uno que carga el mapa de cada ronda. Con varios, declara la lista (`id`, `role`: `start`, `match` o `area`, y `maxPlayers`) y escribe la sección **Places y viajes**: qué tiene cada place, cuándo se viaja, a qué servidor, qué pasa si el viaje falla. Los criterios y el costo (viajes que pueden fallar, pruebas solo publicado) están en [varios places](../roblox-game-builder/references/multi-place.md). Si el onboarding cruza places, nombra sus pasos igual en todos.
 
+Anota también el **idioma**: el texto del juego se escribe en inglés (idioma base) y el GDD dice qué idiomas más se prometen (por ejemplo `es`); si no se promete ninguno, dilo. Los nombres de objetos, zonas y personajes los eligen tú en inglés (con humor adaptado, no calcado) para que el builder y la UI no los inventen después.
+
 ## 2. Loop principal
 
 Describe tres escalas, cada una con una **decisión** real del jugador:

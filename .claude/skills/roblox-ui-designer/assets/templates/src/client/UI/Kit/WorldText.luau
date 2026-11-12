@@ -14,8 +14,10 @@
 
 	Un texto sin fila se queda en inglés. Para que un cartel no se traduzca (un nombre propio, un
 	número, el nombre de un jugador) basta con no escribirlo con Text.mark: si no hay fila no cambia;
-	para excluir un objeto entero, ponle el atributo NoLocalize = true. Los cartelitos que no son del
-	mundo (la interfaz del jugador) no se tocan: esos usan Kit.t.
+	para excluir un objeto entero, ponle el atributo NoLocalize = true, y para excluir solo una
+	propiedad (el ObjectText de un prompt que muestra el nombre de un jugador), NoLocalizeObjectText
+	o NoLocalizeText = true. Se mira cada vez que se traduce: ponlo antes de escribir el texto. Los
+	cartelitos que no son del mundo (la interfaz del jugador) no se tocan: esos usan Kit.t.
 ]]
 
 local Workspace = game:GetService("Workspace")
@@ -39,7 +41,8 @@ local started = false
 -- confundirlo con un cambio del servidor.
 local function render(instance: Instance, state: Tracked, prop: string)
 	local target: any = instance
-	local shown = Localize.translate(state.source[prop])
+	local keep = instance:GetAttribute("NoLocalize") == true or instance:GetAttribute("NoLocalize" .. prop) == true
+	local shown = if keep then state.source[prop] else Localize.translate(state.source[prop])
 	state.shown[prop] = shown
 	if target[prop] ~= shown then
 		target[prop] = shown
@@ -73,9 +76,6 @@ local function consider(instance: Instance)
 		if not (instance:FindFirstAncestorWhichIsA("SurfaceGui") or instance:FindFirstAncestorWhichIsA("BillboardGui")) then
 			return
 		end
-	end
-	if instance:GetAttribute("NoLocalize") then
-		return
 	end
 	track(instance, props)
 end

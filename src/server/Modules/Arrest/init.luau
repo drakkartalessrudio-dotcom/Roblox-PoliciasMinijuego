@@ -128,6 +128,7 @@ function Arrest.begin(player: Player, position: Vector3, window: number): boolea
 	player:SetAttribute("ArrestEndsAt", Workspace:GetServerTimeNow() + window)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = Text.mark("Rescue")
+	prompt:SetAttribute("NoLocalizeObjectText", true) -- el nombre de un jugador no se traduce
 	prompt.ObjectText = player.DisplayName
 	prompt.HoldDuration = 0.5
 	prompt.MaxActivationDistance = Tuning.get("Arrest.RescueRange")

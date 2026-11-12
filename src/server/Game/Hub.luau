@@ -203,11 +203,16 @@ local function updateView(view: PlotView)
 	local owner = Plots.ownerOf(view.part)
 	if owner then
 		local name, detail = describe(owner)
+		-- El nombre de un jugador no se traduce aunque se parezca a un texto del juego.
+		view.title:SetAttribute("NoLocalizeText", true)
+		view.prompt:SetAttribute("NoLocalizeObjectText", true)
 		view.title.Text = name
 		view.detail.Text = detail
 		view.prompt.ActionText = Text.mark("View profile")
 		view.prompt.ObjectText = name
 	else
+		view.title:SetAttribute("NoLocalizeText", nil)
+		view.prompt:SetAttribute("NoLocalizeObjectText", nil)
 		view.title.Text = Text.mark("FREE PLOT")
 		view.detail.Text = Text.mark("Claim it on the pedestal\nand show your progress")
 		view.prompt.ActionText = Text.mark("Claim plot")
