@@ -15,33 +15,35 @@ local Hud = {}
 function Hud.mount(Kit: any)
 	local player = Players.LocalPlayer
 	local panel = Kit.panel(Kit.slot("top"))
-	local status = Kit.label({ text = "Cargando…", kind = "heading", parent = panel, size = UDim2.fromOffset(340, 40) })
+	local status = Kit.label({ text = Kit.t("Loading…"), kind = "heading", parent = panel, size = UDim2.fromOffset(340, 40) })
 
 	local function render()
 		if player:GetAttribute("Finished") == true then
-			status.Text = "¡Completaste el obby!"
+			status.Text = Kit.t("You completed the obby!")
 			return
 		end
 		local level = player:GetAttribute("Level")
 		local count = player:GetAttribute("LevelCount")
 		if type(level) ~= "number" or type(count) ~= "number" then
-			status.Text = "Cargando…"
+			status.Text = Kit.t("Loading…")
 			return
 		end
-		status.Text = `Nivel {level}/{count} · Checkpoint {player:GetAttribute("Checkpoint") or 0}`
+		status.Text = Kit.t("Level {level}/{count} · Checkpoint {checkpoint}", { level = level, count = count, checkpoint = player:GetAttribute("Checkpoint") or 0 })
 	end
 
+	Kit.bindLocale(render)
 	for _, attribute in { "Level", "LevelCount", "Checkpoint" } do
 		Kit.bindAttribute(player, attribute, render)
 	end
 	Kit.bindAttribute(player, "Finished", function(finished)
 		render()
 		if finished == true then
-			Kit.toast("¡Completaste el obby!", 5)
+			Kit.toast(Kit.t("You completed the obby!"), 5)
 		end
 	end)
 
-	Kit.toast(Tuning.get("Hud.HintText"), Tuning.get("Hud.HintSeconds"))
+	-- HintText está en inglés en Config (marcado con @text); Kit.t lo traduce al mostrarlo.
+	Kit.toast(Kit.t(Tuning.get("Hud.HintText")), Tuning.get("Hud.HintSeconds"))
 end
 
 return Hud

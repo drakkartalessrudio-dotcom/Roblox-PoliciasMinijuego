@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Style = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Style"))
 local Input = require(script.Parent:WaitForChild("Input"))
 local Layout = require(script.Parent:WaitForChild("Layout"))
+local Localize = require(script.Parent:WaitForChild("Localize"))
 
 local Components = {}
 
@@ -79,6 +80,9 @@ end
 local function limitText(object: GuiObject, kind: TextKind)
 	-- TextLabel y TextButton comparten estas propiedades; el cast evita la unión de tipos.
 	local text = object :: any
+	-- El texto ya llega traducido por Kit.t: la localización automática de Roblox no debe
+	-- volver a capturarlo (llenaría la tabla de la nube con textos de otros idiomas).
+	text.AutoLocalize = false
 	text.TextScaled = true
 	text.TextWrapped = true
 	text.FontFace = Style.font(kind)
@@ -191,34 +195,76 @@ function Components.modal(title: string, onClose: (() -> ())?): Modal
 	local window = Components.panel(shade)
 	window.AnchorPoint = Vector2.new(0.5, 0.5)
 	window.Position = UDim2.fromScale(0.5, 0.5)
-	local maxSize = Instance.new("UISizeConstraint")
-	maxSize.MaxSize = Vector2.new(560, 460)
-	maxSize.Parent = window
 
-	Components.label({ text = title, kind = "heading", parent = window, size = UDim2.fromOffset(360, 40) })
+	-- Cabecera fija: título y botón de cerrar siempre a la vista, aunque el contenido
+	-- sea más alto que la pantalla (celulares en horizontal).
+	local minimum = Style.metric("minTouchTarget")
+	local header = Instance.new("Frame")
+	header.Name = "Header"
+	header.BackgroundTransparency = 1
+	header.Size = UDim2.new(1, 0, 0, minimum)
+	header.LayoutOrder = 0
+	header.Parent = window
+	local heading = Components.label({
+		text = title,
+		kind = "heading",
+		parent = header,
+		size = UDim2.new(1, -2 * (minimum + Style.metric("spacing")), 1, 0),
+	})
+	heading.Position = UDim2.fromOffset(minimum + Style.metric("spacing"), 0)
+
+	-- El contenido va en un cuerpo con desplazamiento, limitado al alto disponible.
+	local body = Instance.new("ScrollingFrame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.BorderSizePixel = 0
+	body.AutomaticSize = Enum.AutomaticSize.XY
+	body.Size = UDim2.fromOffset(0, 0)
+	body.CanvasSize = UDim2.fromOffset(0, 0)
+	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	body.ScrollingDirection = Enum.ScrollingDirection.Y
+	body.ScrollBarThickness = math.max(Style.metric("strokeThickness") * 3, 6)
+	body.ScrollBarImageColor3 = Style.color("textMuted")
+	body.Selectable = false
+	body.LayoutOrder = 1
+	local bodyLimit = Instance.new("UISizeConstraint")
+	bodyLimit.Parent = body
+	body.Parent = window
+
 	local content = Instance.new("Frame")
 	content.Name = "Content"
 	content.BackgroundTransparency = 1
 	content.AutomaticSize = Enum.AutomaticSize.XY
 	content.Size = UDim2.fromOffset(0, 0)
-	content.LayoutOrder = 1
 	local list = Instance.new("UIListLayout")
 	list.Padding = UDim.new(0, Style.metric("spacing"))
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Parent = content
-	content.Parent = window
+	content.Parent = body
+
+	-- Alto y ancho máximos del cuerpo: la capa menos la cabecera, el relleno de la
+	-- ventana (2 espacios), la separación (1) y un margen de 1 espacio a cada lado.
+	local function fit()
+		local available = gui.AbsoluteSize / Layout.scale()
+		local pad = Style.metric("spacing")
+		bodyLimit.MaxSize = Vector2.new(math.max(available.X - 4 * pad, 200), math.max(available.Y - minimum - 5 * pad, 120))
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 
 	local modal: Modal
 	local closeButton = Components.button({
-		text = "Cerrar",
+		text = "X",
 		variant = "secondary",
-		layoutOrder = 2,
-		parent = window,
+		parent = header,
 		onActivated = function()
 			modal:close()
 		end,
 	})
+	closeButton.AnchorPoint = Vector2.new(1, 0)
+	closeButton.Position = UDim2.fromScale(1, 0)
+	closeButton.Size = UDim2.fromOffset(minimum, minimum)
 	local unbindClose: (() -> ())? = nil
 
 	modal = {
@@ -229,6 +275,7 @@ function Components.modal(title: string, onClose: (() -> ())?): Modal
 				openModal:close()
 			end
 			openModal = self
+			fit()
 			shade.Visible = true
 			if Input.preferred() == Enum.PreferredInput.Gamepad then
 				GuiService.SelectedObject = closeButton
@@ -282,7 +329,8 @@ export type Tabs = {
 	selected: (self: Tabs) -> string,
 }
 
--- Pestañas: una fila de botones y una página por nombre; se ve una página a la vez.
+-- Pestañas: una fila de botones y una página por nombre (en inglés: es el id y la clave de su
+-- traducción); se ve una página a la vez.
 -- Cada página es un Frame vacío donde la pantalla agrega su contenido.
 function Components.tabs(parent: Instance, names: { string }, onSelect: ((string) -> ())?): Tabs
 	assert(#names > 0, "[Kit] tabs necesita al menos un nombre")
@@ -328,8 +376,9 @@ function Components.tabs(parent: Instance, names: { string }, onSelect: ((string
 	end
 
 	for index, name in names do
+		-- El nombre en inglés es el id de la pestaña (tabs.pages[nombre]); lo que se ve está traducido.
 		buttons[name] = Components.button({
-			text = name,
+			text = Localize.t(name),
 			variant = "secondary",
 			layoutOrder = index,
 			parent = bar,

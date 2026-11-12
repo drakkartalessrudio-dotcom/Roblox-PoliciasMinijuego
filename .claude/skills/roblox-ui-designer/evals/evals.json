@@ -46,6 +46,40 @@
         "Propone usar Kit.button en Kit.slot(\"actions\") o explica por qué otra ubicación",
         "No inventa un ID de producto y deja el PRODUCT_ID como pendiente del usuario"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Armá el HUD de un juego de policías donde el servidor publica en el jugador los atributos Stars (0 a 6), WantedState, Level, Xp, XpNeeded, Dinero, Botin y BotinCap. No quiero un HUD básico: las estrellas solo deben aparecer cuando tengo al menos una (hoy se ven siempre las seis vacías, también en la zona segura), el nivel tiene que estar aparte de las estrellas y todo tiene que verse bien en celular en horizontal.",
+      "expected_output": "Un HUD contextual (src/client/UI/Screens/Hud.luau y design/UI.md): el panel de estrellas aparece solo con 1 o más estrellas y muestra solo las que hay; el nivel y el XP quedan en una tarjeta separada que se oculta en la persecución; los contextos quedan escritos en design/UI.md; el HUD usa Kit.bindCompact para achicarse y mover la pista al slot top en pantallas bajas; el layout del celular se midió (modelo o emulador) en 640 x 360, 844 x 390 y 932 x 430 y la entrega dice con qué supuestos.",
+      "files": [],
+      "expectations": [
+        "El panel de estrellas no se dibuja con 0 estrellas y, con N estrellas, muestra N llenas y las restantes vacías (escala completa)",
+        "El nivel y el XP viven en un panel distinto del de las estrellas",
+        "Existe una sección de contextos del HUD en design/UI.md que dice qué se ve en calma y qué en persecución, con el atributo que decide cada contexto",
+        "El HUD lee el contexto de atributos del servidor y no calcula nada del juego en el cliente",
+        "El aparecer y desaparecer del panel usa un fundido que respeta GuiService.ReducedMotionEnabled, y un CanvasGroup lleva margen para no recortar el borde",
+        "Ninguna función de dibujo se usa antes de declararse dentro de mount (Kit.bindAttribute ejecuta el callback en el acto)",
+        "El HUD usa Kit.bindCompact para achicar elementos y mover los mensajes largos a Kit.slot(\"top\")",
+        "Los botones de Kit.slot(\"actions\") no se salen de la pantalla con todas las herramientas compradas en un celular de 640 x 360",
+        "La entrega explica cómo se midió el celular, con qué supuestos, y que falta confirmarlo en el emulador de Studio",
+        "check_ui.py termina sin errores y sin avisos de kit modificado"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Mi juego de Roblox tiene todos los textos en español dentro de los scripts de la UI y en el Catalog (nombres de herramientas). Quiero que el idioma base sea inglés y que soporte varios idiomas: si el Roblox del jugador está en español y tengo el texto en español, que lo muestre en español, y si no, en inglés. ¿Cómo funciona en Roblox y qué hago? No quiero inventar un ID por cada texto: ¿hay algo automático?",
+      "expected_output": "Una explicación fiel de la localización de Roblox (idioma fuente, tabla de localización en CSV, traducción automática solo para texto de la interfaz y no para frases armadas por script) y una migración sin IDs inventados: el texto en inglés es la clave (Kit.t con el texto en inglés), Strings.csv generado con sync_strings.py y traducido al español, datos con Text.mark, el servidor mandando códigos, y la entrega diciendo qué no se pudo verificar.",
+      "files": [],
+      "expectations": [
+        "Existe src/shared/Strings.csv con Source en inglés y una columna es, generado con sync_strings.py y sin que nadie escriba identificadores a mano",
+        "Ninguna pantalla de src/client/UI/Screens tiene texto fijo en español ni texto sin Kit.t: todo pasa por Kit.t(\"English text\") o Kit.tn",
+        "Los nombres y descripciones del Catalog (y los textos de Config o Tuning) están en inglés dentro de Text.mark y la UI los muestra con Kit.t",
+        "Las frases con números usan marcadores {nombre} y no concatenación; los plurales usan Kit.tn",
+        "Un idioma sin traducción cae en inglés, y eso lo resuelve el código del kit (Localize) y no se da por hecho del Translator de Roblox",
+        "La respuesta distingue lo que Roblox documenta (idioma fuente, tabla en la nube con CSV, traducción automática de texto capturado, claves y parámetros para texto dinámico) de lo que no documenta (respaldo del Translator, tablas dentro del lugar) y dice que falta probarlo en Studio con ForceLocale",
+        "No afirma que la traducción automática cubra las frases armadas por script",
+        "check_ui.py termina sin errores y sin avisos de texto sin Kit.t ni de texto en otro idioma, y sync_strings.py --check sale con 0"
+      ]
     }
   ]
 }

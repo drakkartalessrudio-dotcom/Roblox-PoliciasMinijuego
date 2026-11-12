@@ -90,7 +90,7 @@ Sin moneda. Se conserva dónde quedó cada jugador (nivel y checkpoint) y su mej
 | `Hazards.TouchCooldown` | 0.5 | Segundos entre daños del mismo peligro al mismo jugador |
 | `Respawn.Time` | 1.5 | Segundos entre morir y reaparecer |
 | `Respawn.HeightOffset` | 3 | Studs sobre el checkpoint donde reaparece el personaje |
-| `Hud.HintText` | "Salta de plataforma en plataforma y evita la lava" | Mensaje inicial |
+| `Hud.HintText` | "Jump from platform to platform and avoid the lava" | Mensaje inicial (en inglés; la UI lo traduce con `Strings.csv`) |
 | `Hud.HintSeconds` | 8 | Duración del mensaje inicial |
 
 ## Monetización seleccionada

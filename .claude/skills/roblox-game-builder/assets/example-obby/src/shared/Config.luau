@@ -16,7 +16,7 @@ local Config = {
 		HeightOffset = 3, -- studs sobre el checkpoint donde reaparece el personaje
 	},
 	Hud = {
-		HintText = "Salta de plataforma en plataforma y evita la lava",
+		HintText = "Jump from platform to platform and avoid the lava", -- @text en inglés; la UI lo traduce con Kit.t
 		HintSeconds = 8, -- cuánto dura el mensaje inicial
 	},
 }

@@ -16,6 +16,20 @@ Qué espacio ocupa Roblox en cada plataforma y cómo lo evita el kit. Verificado
 
 Mover el chat (`ChatWindowConfiguration.HorizontalAlignment` y `VerticalAlignment`) es posible, pero confunde a los jugadores que lo esperan en su lugar. Hazlo solo si el diseño lo justifica y documéntalo en `UI.md`. El kit se adapta solo a la nueva posición.
 
+## Modo compacto
+
+Cuando el alto útil de la capa (sin la barra superior, dividido por la escala) es menor que 440 px, `Layout` entra en modo compacto: un celular en horizontal (640 × 360 a 932 × 430), o una ventana de Studio baja. Es una decisión de tamaño, no de dispositivo.
+
+| Slot | Normal | Compacto |
+| --- | --- | --- |
+| `top` | Centrado, sin invadir el chat (angosto de forma simétrica) | Ocupa el hueco entre el chat y el riel derecho |
+| `left` | Riel vertical a un tercio de la altura, debajo del chat y por encima del joystick en táctil | Solo el botón **Menú** debajo del chat; abierto, los botones en dos columnas |
+| `right` | Centrado en vertical | Arriba a la derecha, bajo la barra superior |
+| `actions` | Ancho fijo (hasta el joystick en táctil, la mitad de la pantalla en el resto); lo que no cabe pasa a otra fila hacia arriba | Igual |
+| `bottom` | Entre el joystick y el salto | Igual, pero sin mensajes largos: súbelos a `top` |
+
+Una pantalla se entera con `Kit.bindCompact(callback)` y `Kit.compact()`. Las medidas que usa (440 px, 132 px de botón, estimación del joystick) están al comienzo de `Layout.luau`.
+
 ## Escala y texto
 
 - Escala por capa (`UIScale`): según el tamaño de la pantalla respecto de 1280 × 720, entre 0,85 y 1,4. En táctil nunca baja de 1, para conservar los 44 px de los botones. En consola (`GuiService:IsTenFootInterface()`) se multiplica por 1,25: se mira desde lejos.

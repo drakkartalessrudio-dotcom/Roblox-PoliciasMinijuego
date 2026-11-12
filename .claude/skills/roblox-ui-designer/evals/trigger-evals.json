@@ -10,5 +10,9 @@
   {"query": "creá un gamepass de doble velocidad para mi juego", "should_trigger": false},
   {"query": "diseñá la pantalla de login de mi app en react", "should_trigger": false},
   {"query": "agregá eventos de analytics para saber dónde abandonan los jugadores", "should_trigger": false},
-  {"query": "hazme un juego de roblox completo de carreras", "should_trigger": false}
+  {"query": "hazme un juego de roblox completo de carreras", "should_trigger": false},
+  {"query": "en mi juego de roblox el HUD muestra siempre las estrellas vacías, quiero que solo aparezcan cuando las tengo y que el nivel esté aparte", "should_trigger": true},
+  {"query": "la UI de mi juego no se ve bien en celular, los botones se pisan con el joystick y el chat, revisala", "should_trigger": true},
+  {"query": "quiero que los textos de mi juego de roblox estén en inglés por defecto y se muestren en español si el jugador tiene roblox en español", "should_trigger": true},
+  {"query": "traduce los textos de la interfaz de mi juego a portugués y francés", "should_trigger": true}
 ]
