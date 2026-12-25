@@ -2,7 +2,7 @@
 name: roblox-game-builder
 description: Crear, ampliar o arreglar un juego Roblox completo a partir de una idea, un GDD o los niveles de la fábrica, con proyecto Luau/Rojo, integración de los módulos de monetización seleccionados, puntos de enganche de telemetría y ajustes en vivo, y verificación honesta. Para un cambio aislado de script, aplica solo las reglas técnicas pertinentes. Si el pedido es solo diseño (loop, economía, progresión, KPIs) corresponde a roblox-game-designer; si son solo niveles, a roblox-level-designer.
 metadata:
-  version: "4.4.2"
+  version: "4.5.0"
 ---
 
 # Roblox Game Builder

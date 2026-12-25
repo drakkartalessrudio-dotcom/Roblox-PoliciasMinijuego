@@ -92,6 +92,50 @@ def tree_hashes(folder: Path) -> dict[str, str]:
             for path in sorted(folder.rglob("*")) if path.is_file() and "__pycache__" not in path.parts}
 
 
+# Un core puede tener tres capas: servidor (src/), shared/ y client/. En el juego caen en
+# src/server/Modules/<N>, src/shared/Modules/<N> y src/client/Modules/<N>. En library.lock.json
+# los archivos de servidor van sin prefijo (compatible con locks anteriores) y los demás con @shared/ o @client/.
+LAYERS = (("", "src", "server"), ("@shared/", "shared", "shared"), ("@client/", "client", "client"))
+
+
+def library_layers(module: Path) -> list[tuple[str, Path]]:
+    """Capas de una carpeta del módulo en la librería: (prefijo del lock, carpeta)."""
+    return [(prefix, module / folder) for prefix, folder, _ in LAYERS if (module / folder).is_dir()]
+
+
+def game_layers(game: Path, kind: str, name: str) -> list[tuple[str, Path]]:
+    """Capas de la copia en el juego que existen. Un puente solo tiene servidor."""
+    directory = "Modules" if kind == "core" else "Bridges"
+    found = []
+    for prefix, _, side in LAYERS:
+        if side != "server" and kind != "core":
+            continue
+        folder = game / "src" / side / directory / name
+        if folder.is_dir():
+            found.append((prefix, folder))
+    return found
+
+
+def layered_hashes(layers: list[tuple[str, Path]]) -> dict[str, str]:
+    return {prefix + path: digest for prefix, folder in layers for path, digest in tree_hashes(folder).items()}
+
+
+def copy_layers(layers: list[tuple[str, Path]], game: Path, kind: str, name: str) -> None:
+    """Copia las capas de la librería al juego y quita las capas del juego que la versión ya no tiene."""
+    directory = "Modules" if kind == "core" else "Bridges"
+    wanted = {prefix for prefix, _ in layers}
+    for prefix, _, side in LAYERS:
+        target = game / "src" / side / directory / name
+        if prefix not in wanted and target.exists():
+            shutil.rmtree(target)
+    for prefix, folder in layers:
+        side = next(side for pre, _, side in LAYERS if pre == prefix)
+        target = game / "src" / side / directory / name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(folder, target, ignore=shutil.ignore_patterns("__pycache__"))
+
+
 def frontmatter(game: Path) -> dict:
     gdd = game / "GDD.md"
     if not gdd.exists():
@@ -406,7 +450,7 @@ def add(library: Path, game: Path, name: str, force: bool = False) -> list[str]:
     entry = entry_for(library, name)
     manifest = manifest_for(library, entry)
     kind = manifest["kind"]
-    source = library / entry["path"] / "src"
+    source_layers = library_layers(library / entry["path"])
     target = target_folder(game, kind, name)
     lock = read_lock(game)
     current = lock["modules"].get(name)
@@ -414,22 +458,21 @@ def add(library: Path, game: Path, name: str, force: bool = False) -> list[str]:
         raise LibraryError(f"{name} tiene cambios sin release en la librería: corre library.py release {name} primero "
                            "(o --force para probarlo en el juego antes)")
     # Una copia igual a la librería se puede adoptar sin --force (por ejemplo, después de publish).
-    if target.exists() and not force and tree_hashes(target) != tree_hashes(source):
+    copy_now = layered_hashes(game_layers(game, kind, name))
+    if copy_now and not force and copy_now != layered_hashes(source_layers):
         if current is None:
             raise LibraryError(f"{target.relative_to(game).as_posix()} ya existe y no viene de la librería; "
                                "compáralo a mano o usa --force para reemplazarlo")
-        if tree_hashes(target) != current.get("files"):
+        if copy_now != current.get("files"):
             raise LibraryError(f"la copia de {name} tiene cambios locales; llévalos a la librería o usa --force")
-    if target.exists():
-        shutil.rmtree(target)
-    shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+    copy_layers(source_layers, game, kind, name)
     lock["library"] = lock.get("library") or library_remote(library)
     lock["modules"][name] = {
         "kind": kind,
         "version": manifest["version"],
         "commit": library_commit(library),
         "path": target.relative_to(game).as_posix(),
-        "files": tree_hashes(target),
+        "files": layered_hashes(game_layers(game, kind, name)),
     }
     write_lock(game, lock)
 
@@ -506,7 +549,7 @@ def status(library: Path | None, game: Path) -> list[dict]:
         folder = game / locked["path"]
         if not folder.exists():
             state = "falta la carpeta"
-        elif tree_hashes(folder) != locked.get("files"):
+        elif layered_hashes(game_layers(game, locked.get("kind", "core"), name)) != locked.get("files"):
             state = "con cambios locales"
         else:
             state = "igual a la librería"
@@ -522,23 +565,24 @@ def status(library: Path | None, game: Path) -> list[dict]:
 
 
 def locked_source(library: Path, entry: dict, version: str) -> dict[str, str]:
-    """Archivos de src/ de una versión del módulo: de su etiqueta <Nombre>@<versión> si existe, si no los actuales."""
+    """Archivos de una versión del módulo (con el prefijo de su capa): de su etiqueta <Nombre>@<versión> si existe, si no los actuales."""
     files: dict[str, str] = {}
     tag = f"{entry['name']}@{version}"
-    prefix = f"{entry['path']}/src/"
     try:
-        listing = subprocess.run(["git", "-C", str(library), "ls-tree", "-r", "--name-only", tag, prefix],
-                                 capture_output=True, text=True, check=True).stdout.split()
-        for path in listing:
-            content = subprocess.run(["git", "-C", str(library), "show", f"{tag}:{path}"],
-                                     capture_output=True, text=True, encoding="utf-8", check=True).stdout
-            files[path[len(prefix):]] = content
+        for prefix, folder, _ in LAYERS:
+            base = f"{entry['path']}/{folder}/"
+            listing = subprocess.run(["git", "-C", str(library), "ls-tree", "-r", "--name-only", tag, base],
+                                     capture_output=True, text=True, check=True).stdout.split("\n")
+            for path in filter(None, (line.strip() for line in listing)):
+                content = subprocess.run(["git", "-C", str(library), "show", f"{tag}:{path}"],
+                                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+                files[prefix + path[len(base):]] = content
         if files:
             return files
     except (OSError, subprocess.CalledProcessError):
         pass
-    source = library / entry["path"] / "src"
-    return {path.relative_to(source).as_posix(): path.read_text(encoding="utf-8") for path in sorted(source.rglob("*.luau"))}
+    return {prefix + path.relative_to(folder).as_posix(): path.read_text(encoding="utf-8")
+            for prefix, folder in library_layers(library / entry["path"]) for path in sorted(folder.rglob("*.luau"))}
 
 
 def diff(library: Path, game: Path, name: str) -> str:
@@ -548,9 +592,8 @@ def diff(library: Path, game: Path, name: str) -> str:
         raise LibraryError(f"{name} no está en {LOCK_NAME}")
     entry = entry_for(library, name)
     original = locked_source(library, entry, locked["version"])
-    folder = game / locked["path"]
-    current = {path.relative_to(folder).as_posix(): path.read_text(encoding="utf-8")
-               for path in sorted(folder.rglob("*.luau"))} if folder.exists() else {}
+    current = {prefix + path.relative_to(folder).as_posix(): path.read_text(encoding="utf-8")
+               for prefix, folder in game_layers(game, locked.get("kind", "core"), name) for path in sorted(folder.rglob("*.luau"))}
     chunks = []
     for path in sorted(set(original) | set(current)):
         before = original.get(path, "").replace("\r\n", "\n").splitlines(keepends=True)
@@ -776,7 +819,7 @@ def draft_spec(manifest: dict) -> str:
 
 def pending_files(folder: Path) -> list[str]:
     return sorted(path.relative_to(folder).as_posix() for path in folder.rglob("*")
-                  if path.is_file() and "src" not in path.relative_to(folder).parts[:1]
+                  if path.is_file() and path.relative_to(folder).parts[0] not in ("src", "shared", "client")
                   and PENDING in path.read_text(encoding="utf-8", errors="replace"))
 
 
@@ -793,6 +836,9 @@ def publish(library: Path, game: Path, name: str, tags: list[str] | None = None,
     branch = work_branch(library, f"module/{name}")
     target = library / ("modules" if kind == "core" else "bridges") / name
     shutil.copytree(folder, target / "src", ignore=shutil.ignore_patterns("__pycache__"))
+    for prefix, extra in game_layers(game, kind, name):
+        if prefix:
+            shutil.copytree(extra, target / prefix.strip("@/"), ignore=shutil.ignore_patterns("__pycache__"))
     write_json(target / "module.json", manifest)
     if fragment:
         write_json(target / "data" / "section.json", fragment)
@@ -838,12 +884,15 @@ def bump(library: Path, name: str, part: str, notes: list[str], from_game: Path 
     branch = work_branch(library, f"module/{name}-{new}")
     pending = [f"{name} {old} → {new} en la branch {branch} de la librería"]
     if from_game is not None and locked is not None:
-        copy = from_game / locked["path"]
-        if tree_hashes(copy) == locked.get("files"):
+        copy_now = game_layers(from_game, locked.get("kind", "core"), name)
+        if layered_hashes(copy_now) == locked.get("files"):
             pending.append(f"la copia de {from_game.resolve().name} no tiene cambios: haz el cambio en src/ de la librería")
         else:
-            shutil.rmtree(folder / "src")
-            shutil.copytree(copy, folder / "src", ignore=shutil.ignore_patterns("__pycache__"))
+            for _, existing in library_layers(folder):
+                shutil.rmtree(existing)
+            for prefix, copy in copy_now:
+                shutil.copytree(copy, folder / next(f for pre, f, _ in LAYERS if pre == prefix),
+                                ignore=shutil.ignore_patterns("__pycache__"))
             pending.append(f"src/ trae los cambios de {from_game.resolve().name}; revisa que no tengan contenido del juego")
         record_use(manifest, game_name(from_game), new, game_source(from_game))
     manifest["version"] = new

@@ -10,7 +10,7 @@ La librería de módulos se busca como en library.py: --library, ROBLOX_LIBRARY 
 project.library del GDD. Sin ella, la etapa Librería revisa solo las copias del juego.
 
 Recorre las etapas en el orden del contrato (diseño, datos, arte, niveles, entorno,
-monetización, código, módulos, librería, places, UI, analíticas, LiveOps y build), usa check_game.py del builder
+monetización, código, módulos, librería, places, UI, analíticas, LiveOps, build y publicación), usa check_game.py del builder
 (que a su vez corre los validadores de los skills instalados al lado) y lista los pedidos
 abiertos de "Pendientes entre skills". Termina con el siguiente paso sugerido.
 
@@ -31,6 +31,7 @@ from pathlib import Path
 SKILLS_DIR = Path(__file__).resolve().parents[2]
 BUILDER_CHECK = SKILLS_DIR / "roblox-game-builder" / "scripts" / "check_game.py"
 BUILDER_LIBRARY = SKILLS_DIR / "roblox-game-builder" / "scripts" / "library.py"
+PUBLISHER_SCRIPTS = SKILLS_DIR / "roblox-publisher" / "scripts"
 DESIGN_SECTIONS = ["Concepto", "Loop principal", "Onboarding", "Progresión", "Parámetros ajustables",
                    "KPIs objetivo", "Suposiciones y criterios de aceptación"]
 OK, PENDING, ERROR, NOT_APPLICABLE = "ok", "pendiente", "error", "no aplica"
@@ -210,6 +211,34 @@ def library_stage(game: Path, library_path: str | None, status: Status) -> None:
     status.stages.append(Stage("Librería", OK, "; ".join(notes)))
 
 
+def publish_stage(game: Path, release: bool, status: Status) -> None:
+    """Etapa Publicación: la ficha de tienda de roblox-publisher."""
+    if not (game / "store" / "store.json").exists():
+        detail = "sin store/store.json" + (" (recomendado para publicar)" if release else "")
+        status.stages.append(Stage("Publicación", NOT_APPLICABLE, detail))
+        return
+    if str(PUBLISHER_SCRIPTS) not in sys.path:
+        sys.path.append(str(PUBLISHER_SCRIPTS))  # publish.py importa store y providers como vecinos
+    publish = load_script("publish", PUBLISHER_SCRIPTS / "publish.py")
+    if publish is None:
+        status.stages.append(Stage("Publicación", PENDING, "falta el skill roblox-publisher", "roblox-publisher"))
+        return
+    try:
+        errors, warnings, pending = publish.store.check(game)
+        data = publish.store.load(game)
+    except publish.store.StoreError as exc:
+        errors = [str(exc)]
+    if errors:
+        status.stages.append(Stage("Publicación", ERROR, summarize(errors), "roblox-publisher"))
+        return
+    steps = publish.plan(game, data, set(publish.SECTIONS))
+    todo = pending + [step for _, step in steps]
+    if todo:
+        status.stages.append(Stage("Publicación", PENDING, summarize(todo), "roblox-publisher"))
+    else:
+        status.stages.append(Stage("Publicación", OK, "ficha subida" + warning_note(warnings)))
+
+
 def factory_status(game: Path, library: str | None = None) -> Status:
     status = Status(game=str(game))
     builder = load_builder()
@@ -368,6 +397,8 @@ def factory_status(game: Path, library: str | None = None) -> Status:
         status.stages.append(Stage("Build", PENDING, "el place es anterior a los últimos cambios de src/", "rojo build -o build/<Juego>.rbxlx"))
     else:
         status.stages.append(Stage("Build", OK, ", ".join(p.name for p in builds)))
+
+    publish_stage(game, release, status)
 
     # Siempre pendiente: lo que no se puede comprobar desde los archivos.
     checks = ["recorrer el loop completo"]

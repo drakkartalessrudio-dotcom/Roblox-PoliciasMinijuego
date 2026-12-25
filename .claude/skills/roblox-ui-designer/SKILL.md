@@ -2,7 +2,7 @@
 name: roblox-ui-designer
 description: Diseñar e implementar la interfaz de juegos de Roblox como un diseñador de UI/HUD senior. Define pantallas, flujos, distribución por plataforma (PC, celular, tableta y consola), estados, accesibilidad e idiomas (inglés base y traducciones) en design/UI.md, y la construye en src/client/UI con un kit que respeta las zonas de Roblox (chat, barra superior, controles táctiles), el tema visual, el tamaño táctil y la navegación con gamepad. Úsalo cuando el usuario quiera crear o rehacer el HUD, la tienda, menús o ventanas de su juego, cuando un botón quede tapado por el chat o por los controles del celular, cuando la UI se vea "de programador", o cuando el GDD active design.ui. No decide la paleta ni las fuentes (roblox-art-director) ni la lógica del juego o qué vende la tienda (roblox-game-builder y los módulos de monetización).
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   last_verified: "2026-11-12"
 ---
 

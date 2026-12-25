@@ -202,7 +202,7 @@ function Components.modal(title: string, onClose: (() -> ())?): Modal
 	local header = Instance.new("Frame")
 	header.Name = "Header"
 	header.BackgroundTransparency = 1
-	header.Size = UDim2.new(1, 0, 0, minimum)
+	header.Size = UDim2.fromOffset(minimum, minimum) -- el ancho lo pone fit(): mide como el cuerpo
 	header.LayoutOrder = 0
 	header.Parent = window
 	local heading = Components.label({
@@ -213,12 +213,13 @@ function Components.modal(title: string, onClose: (() -> ())?): Modal
 	})
 	heading.Position = UDim2.fromOffset(minimum + Style.metric("spacing"), 0)
 
-	-- El contenido va en un cuerpo con desplazamiento, limitado al alto disponible.
+	-- El contenido va en un cuerpo con desplazamiento, limitado al alto disponible. Su tamaño lo calcula fit()
+	-- a partir del contenido: un ScrollingFrame con AutomaticSize no le avisa bien a la ventana y el fondo se
+	-- cortaba bajo la cabecera, y una cabecera con ancho de escala dentro de una ventana automática se estiraba.
 	local body = Instance.new("ScrollingFrame")
 	body.Name = "Body"
 	body.BackgroundTransparency = 1
 	body.BorderSizePixel = 0
-	body.AutomaticSize = Enum.AutomaticSize.XY
 	body.Size = UDim2.fromOffset(0, 0)
 	body.CanvasSize = UDim2.fromOffset(0, 0)
 	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -227,8 +228,6 @@ function Components.modal(title: string, onClose: (() -> ())?): Modal
 	body.ScrollBarImageColor3 = Style.color("textMuted")
 	body.Selectable = false
 	body.LayoutOrder = 1
-	local bodyLimit = Instance.new("UISizeConstraint")
-	bodyLimit.Parent = body
 	body.Parent = window
 
 	local content = Instance.new("Frame")
@@ -241,16 +240,36 @@ function Components.modal(title: string, onClose: (() -> ())?): Modal
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Parent = content
+	-- Margen del grosor del borde: el cuerpo recorta lo que sobresale y si no se comía el borde de los paneles.
+	local inset = Instance.new("UIPadding")
+	local edge = UDim.new(0, math.ceil(Style.metric("strokeThickness")) + 1)
+	inset.PaddingLeft, inset.PaddingRight, inset.PaddingTop, inset.PaddingBottom = edge, edge, edge, edge
+	inset.Parent = content
 	content.Parent = body
 
-	-- Alto y ancho máximos del cuerpo: la capa menos la cabecera, el relleno de la
-	-- ventana (2 espacios), la separación (1) y un margen de 1 espacio a cada lado.
+	-- Mide el contenido y ajusta cuerpo y cabecera. Alto y ancho máximos: la capa menos la cabecera, el relleno
+	-- de la ventana (2 espacios), la separación (1) y un margen de 1 espacio a cada lado. Si no cabe a lo alto,
+	-- el cuerpo se desplaza y deja sitio a la barra.
 	local function fit()
-		local available = gui.AbsoluteSize / Layout.scale()
+		local scale = Layout.scale()
+		local available = gui.AbsoluteSize / scale
 		local pad = Style.metric("spacing")
-		bodyLimit.MaxSize = Vector2.new(math.max(available.X - 4 * pad, 200), math.max(available.Y - minimum - 5 * pad, 120))
+		local maxWidth = math.max(available.X - 4 * pad, 200)
+		local maxHeight = math.max(available.Y - minimum - 5 * pad, 120)
+		local wanted = content.AbsoluteSize / scale
+		local scrolls = wanted.Y > maxHeight
+		local bar = if scrolls then body.ScrollBarThickness else 0
+		-- La cabecera necesita sitio para el título y los dos huecos de botón.
+		local width = math.min(math.max(wanted.X + bar, 3 * minimum + 2 * pad), maxWidth)
+		local height = math.min(wanted.Y, maxHeight)
+		body.Size = UDim2.fromOffset(math.ceil(width), math.ceil(height))
+		-- Sin desplazamiento no se muestra la barra (por redondeo, a veces sobraba medio píxel y aparecía).
+		body.ScrollingEnabled = scrolls
+		body.ScrollBarImageTransparency = if scrolls then 0 else 1
+		header.Size = UDim2.fromOffset(math.ceil(width), minimum)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	content:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
 
 	local modal: Modal

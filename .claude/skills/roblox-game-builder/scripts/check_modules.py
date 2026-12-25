@@ -520,10 +520,20 @@ def check_game(game: Path) -> Report:
     return report
 
 
-def lock_hashes(folder: Path) -> dict[str, str]:
-    """Hash de cada archivo de una copia, como lo calcula library.py (fin de línea LF)."""
-    return {path.relative_to(folder).as_posix(): hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-            for path in sorted(folder.rglob("*")) if path.is_file() and "__pycache__" not in path.parts}
+def lock_hashes(game: Path, entry: dict) -> dict[str, str]:
+    """Hash de cada archivo de una copia, como lo calcula library.py (fin de línea LF).
+
+    Los archivos de servidor van sin prefijo; los de las capas shared y client de un core, con @shared/ y @client/.
+    """
+    folder = game / str(entry.get("path", ""))
+    layers = [("", folder)]
+    if entry.get("kind", "core") == "core" and folder.parent.name == "Modules":
+        layers += [("@shared/", game / "src" / "shared" / "Modules" / folder.name),
+                   ("@client/", game / "src" / "client" / "Modules" / folder.name)]
+    crlf, lf = bytes([13, 10]), bytes([10])
+    return {prefix + path.relative_to(base).as_posix(): hashlib.sha256(path.read_bytes().replace(crlf, lf)).hexdigest()
+            for prefix, base in layers if base.is_dir()
+            for path in sorted(base.rglob("*")) if path.is_file() and "__pycache__" not in path.parts}
 
 
 def check_lock(game: Path, rows: dict | None, report: Report) -> None:
@@ -544,7 +554,7 @@ def check_lock(game: Path, rows: dict | None, report: Report) -> None:
             report.error(where, f"la carpeta {entry.get('path')} no existe; vuelve a copiarlo con library.py add")
             continue
         locked = entry.get("files") or {}
-        current = lock_hashes(folder)
+        current = lock_hashes(game, entry)
         missing = sorted(set(locked) - set(current))
         changed = sorted(name_ for name_ in set(locked) & set(current) if locked[name_] != current[name_])
         extra = sorted(set(current) - set(locked))

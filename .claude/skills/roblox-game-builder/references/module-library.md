@@ -26,7 +26,7 @@ python <skill-dir>/scripts/library.py search misiones
 python <skill-dir>/scripts/library.py add <Juego> Quests
 ```
 
-Copia `src/` a `src/server/Modules/Quests/` (o a `Bridges/` si es un puente) y guarda en `library.lock.json` la versión, el commit de la librería y el hash de cada archivo. Al final lista lo que falta hacer a mano:
+Copia `src/` a `src/server/Modules/Quests/` (o a `Bridges/` si es un puente) y guarda en `library.lock.json` la versión, el commit de la librería y el hash de cada archivo. Un core puede traer además las capas `shared/` y `client/`, que van a `src/shared/Modules/<Nombre>/` y `src/client/Modules/<Nombre>/`; en el lock sus archivos llevan el prefijo `@shared/` y `@client/`, y `status`, `diff`, `update`, `bump`, `publish` y la regla M8 revisan las tres. Al final lista lo que falta hacer a mano:
 
 - **Config:** los ajustes que el módulo lee con `Tuning.get`, con su valor sugerido.
 - **Datos:** si guarda, el data architect agrega su sección (`data/section.json` del módulo) con `library_section.py` y vuelve a generar `DataTypes.luau`. Si la sección cambió en una versión nueva, `library_section.py --since <versión anterior>` agrega sus migraciones como una versión nueva del esquema del juego.

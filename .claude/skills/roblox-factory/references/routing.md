@@ -32,6 +32,7 @@ Cada pedido recorre solo las etapas que necesita. La regla general del [contrato
 | Los autos del juego no caben o no se manejan bien al cambiar de modelo | vehicle modeler (medidas y manifest) → level designer / environment artist (espacios más largos que el auto más largo) → builder (perfil de manejo por auto) → data architect si cambian los IDs guardados | `check_vehicle.py`, `validate_levels.py`, Studio |
 | Agregar música, efectos o ambiente que cambia con el juego | [audio designer](../../roblox-audio-designer/SKILL.md) (intención y mezcla → cues con aprobación → archivos con `prepare_audio.py` → el usuario sube y da permiso → `Audio.json` y `SoundBank`) → builder (disparos en el cliente y RemoteEvent con el nombre del cue) → UI designer si es sonido de interfaz | `check_audio.py`, `check_game.py`, Studio con auriculares |
 | Un audio no se sube o no suena | audio designer (`prepare_audio.py inspect`, límites vigentes, permisos de la experiencia, ID en `Audio.json`) → builder solo si hay IDs en el código para pasar a cues | `check_audio.py`; el usuario lo prueba en Studio |
+| Descripción, icono, miniaturas o imágenes de la tienda; "preparame todo para publicar" | [publisher](../../roblox-publisher/SKILL.md) (ficha y prompts → generar y elegir → finalizar → visto bueno del usuario → subir) → builder (IDs de pases y productos en la configuración) | `store.py check`, `publish.py` (plan), la ficha publicada |
 | Arreglar un script o un bug | builder solo, respetando la arquitectura del juego | El arreglo concreto; `check_game.py` si es un juego de la fábrica |
 | "¿Qué le falta?" o "¿en qué estado está?" | Solo `factory_status.py` | — |
 
@@ -39,7 +40,7 @@ Un pedido de una sola etapa ("cambiá el color del botón", "agregá faroles en 
 
 ## Cuándo un pedido cambia de recorrido
 
-- El usuario pide publicar: el juego pasa a `release-candidate`. Hacen falta persistencia de lo prometido (data architect con `persistent`), analíticas (recomendado), arte, pase de arte e interfaz (recomendados) y todos los criterios de aceptación del GDD.
+- El usuario pide publicar: el juego pasa a `release-candidate`, y la ficha de tienda es del publisher. Hacen falta persistencia de lo prometido (data architect con `persistent`), analíticas (recomendado), arte, pase de arte e interfaz (recomendados) y todos los criterios de aceptación del GDD.
 - El usuario pide que algo "se guarde" o "no se pierda": entra el data architect aunque el pedido no lo nombre.
 - Contenido nuevo que se guarda por ID (misiones, niveles, items, monedas) no cambia el esquema. Un campo que se mueve, se renombra, se borra o cambia de tipo sí: pasa por el data architect y su migración.
 - Aparece una compra con Robux: entra el módulo de monetización correspondiente aunque el pedido original no la mencionara; si hay UI designer, la tienda es suya; con Developer Products, el data architect agrega la sección de recibos.
